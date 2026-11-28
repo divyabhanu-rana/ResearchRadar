@@ -37,13 +37,13 @@ class Exploration(DomainModel):
 
 def explore(provider, run, topic, papers, *, max_discoveries=3, max_lenses=3, previous=()):
     profile = run.profile_snapshot
-    evidence = [{'id': e.id, 'title': p.title[:500], 'excerpt': e.excerpt}
+    evidence = [{'id': e.id, 'title': p.title[:500], 'excerpt': e.excerpt, 'evidence_type': e.evidence_type, 'page':e.page, 'strength':e.strength}
                 for p in papers for e in p.evidence]
     if not evidence or profile is None:
         return [], [], 0
     allowed = {e['id'] for e in evidence}
     result = provider.generate(
-        'Suggest unfamiliar research concepts and combinations of disciplines using supplied abstract excerpts. Use only provided evidence IDs. A citation does not prove a proposed transfer. Phrase all proposed applications as hypotheses or educational analogies, not scientific facts or guarantees. Explain limitations. Connect through declared familiar domains. Return no lenses if no research problem. Include at most one pathway and abstain when evidence is insufficient. Scores are heuristic, not probabilities.',
+        'Suggest unfamiliar research concepts and combinations of disciplines using supplied abstract and PDF page excerpts. Use only provided evidence IDs. A citation does not prove a proposed transfer. Phrase all proposed applications as hypotheses or educational analogies, not scientific facts or guarantees. Explain limitations. Connect through declared familiar domains. Return no lenses if no research problem. Include at most one pathway and abstain when evidence is insufficient. Scores are heuristic, not probabilities.',
         {'topic': topic, 'profile': profile.model_dump(mode='json'), 'evidence': evidence}, Exploration, max_tokens=4096)
     discoveries, lenses, rejected = [], [], 0
     familiar = {d.domain.casefold() for d in profile.domains if d.level in ('intermediate','advanced','expert')}

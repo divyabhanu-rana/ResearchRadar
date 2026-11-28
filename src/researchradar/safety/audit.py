@@ -3,7 +3,7 @@ from researchradar.models import AuditEvent
 from researchradar.storage.database import StorageConflict
 
 EVENT_TYPES = {'phase_changed','tool_started','tool_finished','decision','policy_blocked','budget_update'}
-TOOLS = {'query_plan','arxiv_search','keenable_search','keenable_explore','arxiv_lookup','rank_papers','extract_abstract','interdisciplinary_analysis',None}
+TOOLS = {'query_plan','arxiv_search','keenable_search','keenable_explore','arxiv_lookup','rank_papers','extract_abstract','interdisciplinary_analysis','download_pdf','extract_pdf','select_pdf_evidence',None}
 MESSAGES = {
     'phase_changed':'Research phase entered.', 'tool_started':'Bounded research call started.',
     'tool_finished':'Research call finished.', 'decision':'Invalid or unsupported material discarded.',
@@ -13,6 +13,9 @@ MESSAGES = {
 
 # Only code-owned labels can enter durable audit records.
 DECISIONS = {
+    'PDF_CALL_LIMIT': ('skipped', 'PDF enrichment deferred due to call budget.'),
+    'PDF_FALLBACK': ('skipped', 'No verified PDF quotation; abstract evidence retained.'),
+    'PDF_EVIDENCE_ACCEPTED': ('ok', 'Verified PDF page quotation retained.'),
     'INVALID_SOURCE_FORMAT': ('blocked', 'Non-prose source candidate quarantined before model analysis.'),
     'SUSPECTED_SOURCE_INJECTION': ('blocked', 'Suspicious instruction-like source quarantined before model analysis.'),
     'SENSITIVE_SOURCE_CONTENT': ('blocked', 'Source containing sensitive material quarantined before model analysis.'),

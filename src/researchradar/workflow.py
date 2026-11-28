@@ -19,6 +19,10 @@ from researchradar.sources.arxiv import ArxivSource
 from researchradar.sources.keenable import KeenableSource
 from researchradar.sources.fixtures import fixture_papers
 from researchradar.tools.briefing import build_briefing
+from researchradar.tools.retrieval import PdfSource
+from researchradar.tools.extraction import extract_pages
+from researchradar.intelligence.full_text import select_full_text
+from researchradar.tools.verification import normalise
 
 
 @dataclass
@@ -30,11 +34,20 @@ class PreparedRun:
     counters: RunCounters = field(default_factory=RunCounters)
     usage: BudgetUsage = field(default_factory=BudgetUsage)
     partial: bool = False
+    # Local trusted-worker IPC only. Never sent to providers or persisted as full pages.
+    pdf_pages: dict[str, dict[int, str]] = field(default_factory=dict)
+
+    def verify_full_text(self, paper, evidence):
+        page = self.pdf_pages.get(paper.id, {}).get(evidence.page)
+        quote = normalise(evidence.excerpt)
+        return bool(paper.mode == 'live' and evidence.paper_id == paper.id and
+                    evidence.evidence_type == 'full_text' and page and
+                    30 <= len(quote) <= 1000 and quote in normalise(page))
 
 
 def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
                 previous_discoveries=(), observer=lambda **kw: None, budget=None,
-                provider=None, arxiv=None, keenable=None):
+                provider=None, arxiv=None, keenable=None, pdf_source=None):
     if run.mode != settings.radar_mode or run.status != 'running' or run.profile_snapshot is None:
         raise ValueError('INVALID_RUN_CONTEXT')
     budget = budget or RunBudget(settings)
@@ -42,6 +55,10 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
     if settings.radar_mode == 'live':
         arxiv = arxiv or ArxivSource(settings,budget)
         keenable = keenable or KeenableSource(settings,budget)
+    if settings.radar_mode == 'live' and getattr(settings, 'radar_max_pdf_bytes', 0) > 0:
+        pdf_source = pdf_source or PdfSource(settings, budget)
+    else:
+        pdf_source = None
     out = PreparedRun()
     profile = run.profile_snapshot
     topic = profile.problem.statement if profile.problem else settings.radar_topic
@@ -152,6 +169,41 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
             event('decision','skipped','Model selected no usable abstract quotation.', 'extract_abstract', 'NO_ABSTRACT_EVIDENCE')
     if ranked and not out.papers:
         event('decision','skipped','No ranked candidate yielded verified evidence.', 'extract_abstract', 'NO_VERIFIED_EVIDENCE')
+    # Enrich accepted abstract records, keeping fallback evidence if PDF retrieval fails.
+    if pdf_source is not None and out.papers:
+        stage('retrieve')
+        for index, paper in enumerate(out.papers):
+            reserve = int(settings.radar_enable_serendipity)
+            if budget.snapshot().model_calls >= settings.radar_max_model_calls - reserve:
+                event('decision','skipped','PDF enrichment deferred due to call budget.', 'extract_pdf','PDF_CALL_LIMIT')
+                break
+            raw = call('download_pdf',lambda paper=paper: pdf_source.fetch(paper))
+            if raw is None:
+                out.papers[index] = paper.model_copy(update={'full_text_status':'unavailable'})
+                event('decision','skipped','PDF unavailable; retaining abstract evidence.', 'download_pdf','PDF_FALLBACK')
+                continue
+            pages = call('extract_pdf',lambda: extract_pages(raw,budget,secrets))
+            if pages is None:
+                out.papers[index] = paper.model_copy(update={'full_text_status':'unavailable'})
+                event('decision','skipped','PDF unavailable; retaining abstract evidence.', 'extract_pdf','PDF_FALLBACK')
+                continue
+            out.counters.retrieved += 1
+            selected = call('select_pdf_evidence',lambda: select_full_text(provider,paper,topic,pages))
+            if selected is None:
+                continue
+            evidence,rejected = selected
+            if rejected:
+                out.counters.blocked += rejected
+                out.partial = True
+                event('decision','blocked','Unverified page selection discarded.', 'select_pdf_evidence','UNVERIFIED_QUOTATION')
+            if evidence:
+                out.pdf_pages[paper.id] = {e.page: pages[e.page] for e in evidence}
+                out.papers[index] = paper.model_copy(update={'evidence':[*paper.evidence,*evidence],
+                    'full_text_status':'available','pdf_available':False})
+                out.counters.verified_claims += len(evidence)
+                event('decision','ok','Verified PDF page quotation retained.', 'select_pdf_evidence','PDF_EVIDENCE_ACCEPTED')
+            else:
+                event('decision','skipped','No suitable page quotation; retaining abstract evidence.', 'select_pdf_evidence','PDF_FALLBACK')
     if out.papers and settings.radar_enable_serendipity:
         stage('recommend')
         result = call('interdisciplinary_analysis',lambda: explore(provider,run,topic,out.papers,

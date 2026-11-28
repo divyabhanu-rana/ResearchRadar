@@ -40,12 +40,12 @@ def main():
                           estimated_cost_usd=result.usage.estimated_cost_usd)
             if result.briefing:
                 final=db.publish(run.id,papers=result.papers,discoveries=result.discoveries,
-                    lenses=result.lenses,briefing=result.briefing,partial=result.partial)
+                    lenses=result.lenses,briefing=result.briefing,partial=result.partial,full_text_verifier=result.verify_full_text)
             else:
                 final=db.finish_without_publication(run.id,'partial' if result.partial else 'no_updates')
             print(json.dumps({'mode':run.mode,'status':final.status,'counts':db.counts(run.mode),
                 'budget':result.usage.model_dump(mode='json'),
-                'papers':[{'title':p.title,'url':p.source_url,'evidence_type':'abstract'} for p in result.papers],
+                'papers':[{'title':p.title,'url':p.source_url,'evidence_types':sorted({e.evidence_type for e in p.evidence})} for p in result.papers],
                 'discoveries':[{'title':d.title,'domain':d.domain,'novelty_basis':d.novelty_basis} for d in result.discoveries],
                 'lenses':[{'title':l.title,'disciplines':l.disciplines,'score':l.score,'has_pathway':bool(l.pathway)} for l in result.lenses]},indent=2))
         except Exception as exc:

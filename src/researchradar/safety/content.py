@@ -29,15 +29,21 @@ def _normalise_for_scan(value: str) -> str:
     return ' '.join(value.split())
 
 
+def text_rejection(value: str, secrets=()) -> str | None:
+    if redact(value, secrets) != value:
+        return 'SENSITIVE_SOURCE_CONTENT'
+    text = _normalise_for_scan(value)
+    if _MARKUP.search(text) or _STRUCTURED.search(text):
+        return 'INVALID_SOURCE_FORMAT'
+    if any(pattern.search(text) for pattern in _DIRECTIVES):
+        return 'SUSPECTED_SOURCE_INJECTION'
+    return None
+
+
 def source_rejection(paper, secrets=()) -> str | None:
     """Return a fixed audit code; never return or log the rejected material."""
-    fields = [paper.title, paper.abstract or '', *paper.authors]
-    for value in fields:
-        if redact(value, secrets) != value:
-            return 'SENSITIVE_SOURCE_CONTENT'
-        text = _normalise_for_scan(value)
-        if _MARKUP.search(text) or _STRUCTURED.search(text):
-            return 'INVALID_SOURCE_FORMAT'
-        if any(pattern.search(text) for pattern in _DIRECTIVES):
-            return 'SUSPECTED_SOURCE_INJECTION'
+    for value in [paper.title, paper.abstract or '', *paper.authors]:
+        rejection = text_rejection(value, secrets)
+        if rejection:
+            return rejection
     return None

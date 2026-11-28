@@ -186,7 +186,7 @@ class Supervisor:
                 r = self.result
                 self.db.update_run(self.run_id,phase='verify',counters=r.counters,estimated_cost_usd=r.usage.estimated_cost_usd)
                 if r.briefing is not None:
-                    final = self.db.publish(self.run_id,papers=r.papers,discoveries=r.discoveries,lenses=r.lenses,briefing=r.briefing,partial=r.partial)
+                    final = self.db.publish(self.run_id,papers=r.papers,discoveries=r.discoveries,lenses=r.lenses,briefing=r.briefing,partial=r.partial,full_text_verifier=r.verify_full_text)
                     try:
                         export_briefing(self.db,final,getattr(self.settings,'briefings_dir',self.db.path.parent/'briefings'))
                     except Exception:
