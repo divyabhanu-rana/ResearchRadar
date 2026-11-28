@@ -50,9 +50,9 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
         raise ToolError('SENSITIVE_PROFILE')
     phase = 'discover'
 
-    def event(kind, outcome, message, tool=None):
+    def event(kind, outcome, message, tool=None, reason_code=None):
         observer(type=kind, outcome=outcome, message=message, phase=phase, tool=tool,
-                 estimated_cost_usd=budget.snapshot().estimated_cost_usd)
+                 estimated_cost_usd=budget.snapshot().estimated_cost_usd, reason_code=reason_code)
 
     def stage(value):
         nonlocal phase
@@ -118,7 +118,17 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
     ranked = ranked or []
     out.counters.relevant = len(ranked)
     stage('analyse')
-    for p in ranked[:settings.radar_max_papers]:
+    # Limit publication count, not the number of candidates examined.
+    # Preserve one model call for interdisciplinary analysis when enabled.
+    for p in ranked[:settings.radar_max_candidates]:
+        if len(out.papers) >= settings.radar_max_papers:
+            break
+        reserve = int(settings.radar_enable_serendipity)
+        if budget.snapshot().model_calls >= settings.radar_max_model_calls - reserve:
+            out.partial = True
+            event('decision','skipped','Remaining candidates were not examined within the call budget.',
+                  'extract_abstract', 'EVIDENCE_CALL_LIMIT')
+            break
         result = call('extract_abstract',lambda p=p: extract_evidence(provider,p,topic))
         if result is None:
             continue
@@ -126,10 +136,15 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
         out.counters.blocked += rejected
         if rejected:
             out.partial = True
-            event('decision','blocked','Unverified quotation discarded.')
+            event('decision','blocked','Unverified quotation discarded.', 'extract_abstract', 'UNVERIFIED_QUOTATION')
         if paper.evidence:
             out.papers.append(paper)
             out.counters.verified_claims += len(paper.evidence)
+            event('decision','ok','Verified abstract quotation retained.', 'extract_abstract', 'EVIDENCE_ACCEPTED')
+        elif not rejected:
+            event('decision','skipped','Model selected no usable abstract quotation.', 'extract_abstract', 'NO_ABSTRACT_EVIDENCE')
+    if ranked and not out.papers:
+        event('decision','skipped','No ranked candidate yielded verified evidence.', 'extract_abstract', 'NO_VERIFIED_EVIDENCE')
     if out.papers and settings.radar_enable_serendipity:
         stage('recommend')
         result = call('interdisciplinary_analysis',lambda: explore(provider,run,topic,out.papers,

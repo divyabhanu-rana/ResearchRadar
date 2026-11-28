@@ -233,14 +233,16 @@ class Database:
             if estimated_cost_usd is not None: fields['estimated_cost_usd'] = estimated_cost_usd
             return self._save_run(c, _change(run, **fields))
 
-    def request_stop(self):
+    def request_stop(self, *, reason_code="STOP_REQUESTED"):
         """Persist the stop gate; caller must then interrupt/reap its worker."""
+        if reason_code not in ("STOP_REQUESTED", "HTTP_STOP", "SERVER_SHUTDOWN"):
+            raise ValueError("Invalid stop reason.")
         with self.connection(write=True) as c:
             active = self._active(c)
             state = c.execute('SELECT paused, stop_requested FROM control WHERE singleton=1').fetchone()
             c.execute('UPDATE control SET paused=1, stop_requested=? WHERE singleton=1', (int(active is not None),))
             if not state['paused']:
-                self._event(c, run_id=active.id if active else None, type='stop_requested', outcome='info', message='Stop gate enabled; scheduler paused.')
+                self._event(c, run_id=active.id if active else None, type='stop_requested', outcome='info', message='Stop gate enabled; scheduler paused.', reason_code=reason_code)
             return active.id if active else None
 
     def _finish(self, c, run, status, **fields):

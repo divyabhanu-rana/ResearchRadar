@@ -154,9 +154,9 @@ def create_app(settings=None, db=None, supervisor=None):
     async def stop(request: Request):
         await no_body(request)
         if supervisor is None:
-            await run_in_threadpool(db.request_stop)
+            await run_in_threadpool(db.request_stop, reason_code="HTTP_STOP")
         else:
-            await run_in_threadpool(supervisor.stop)
+            await run_in_threadpool(supervisor.stop, reason_code="HTTP_STOP")
         snapshot = await run_in_threadpool(status_snapshot)
         return JSONResponse(status_code=202 if snapshot.worker_state=='stopping' else 200,
                             content=snapshot.model_dump(mode='json'))

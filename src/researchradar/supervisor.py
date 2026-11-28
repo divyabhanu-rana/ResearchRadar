@@ -113,9 +113,9 @@ class Supervisor:
         with self.lock:
             return self._start('manual')
 
-    def stop(self):
+    def stop(self, *, reason_code="STOP_REQUESTED"):
         with self.lock:
-            self.db.request_stop()
+            self.db.request_stop(reason_code=reason_code)
             self.due = None
             if self.process is not None and self.process.is_alive():
                 self.process.kill()
@@ -240,7 +240,7 @@ class Supervisor:
         with self.lock:
             try:
                 if self.process is not None:
-                    self.stop()
+                    self.stop(reason_code="SERVER_SHUTDOWN")
                     self.process.join()
                     self._finish()
             finally:
