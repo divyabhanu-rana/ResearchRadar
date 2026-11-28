@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from researchradar.models import (AgentRun, Briefing, ResearchPaper, Discovery,
                                  InterdisciplinaryLens, RunCounters, BudgetUsage)
 from researchradar.safety.budgets import RunBudget, BudgetExceeded
+from researchradar.safety.content import source_rejection
 from researchradar.safety.policy import ToolError, PolicyError
 from researchradar.intelligence.provider import JsonProvider
 from researchradar.intelligence.fixture_responses import fixture_response
@@ -105,6 +106,12 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
         if p.mode != run.mode or p.source != 'arxiv':
             out.counters.blocked += 1
             out.partial = True
+            continue
+        rejection = source_rejection(p, secrets)
+        if rejection:
+            out.counters.blocked += 1
+            out.partial = True
+            event('decision', 'blocked', 'Source candidate quarantined before model analysis.', reason_code=rejection)
             continue
         if key in seen or known_paper(p):
             out.counters.duplicates += 1

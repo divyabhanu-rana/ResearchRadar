@@ -13,6 +13,9 @@ MESSAGES = {
 
 # Only code-owned labels can enter durable audit records.
 DECISIONS = {
+    'INVALID_SOURCE_FORMAT': ('blocked', 'Non-prose source candidate quarantined before model analysis.'),
+    'SUSPECTED_SOURCE_INJECTION': ('blocked', 'Suspicious instruction-like source quarantined before model analysis.'),
+    'SENSITIVE_SOURCE_CONTENT': ('blocked', 'Source containing sensitive material quarantined before model analysis.'),
     'NO_ABSTRACT_EVIDENCE': ('skipped', 'Model selected no usable abstract quotation.'),
     'NO_VERIFIED_EVIDENCE': ('skipped', 'No ranked candidate yielded verified evidence.'),
     'EVIDENCE_CALL_LIMIT': ('skipped', 'Remaining candidates were not examined within the call budget.'),
