@@ -1,95 +1,92 @@
 # ResearchRadar
 
-**Research that finds you. Evidence you can trust. An agent you can leave running.**
+**Discover beyond your expertise. Think beyond your discipline.**
 
-Agentware 2026 · T3 — Research & Study · Pre-kickoff documentation draft
+Agentware 2026 · T3 — Research & Study
 
-> **Status:** Design only. No project code has been written in this pack. Commands, configuration names and capabilities below describe the intended implementation, not a working release. Replace this notice with an honest implementation-status summary after testing. All project code must be written from 27 November 2026, 18:00 UTC to 30 November 2026, 18:00 UTC.
+ResearchRadar is a scheduled research agent that finds academic literature, verifies source quotations and proposes connections across disciplines. It works from a saved researcher profile rather than requiring a fresh prompt for every research session. Its outputs are a persistent research library, evidence-linked discoveries, research pathways and a briefing that can be inspected after the agent finishes.
 
-## What it does
+## Four complementary capabilities
 
-ResearchRadar is an autonomous literature-monitoring agent for students and researchers. Given a topic, approved sources and a schedule, it discovers newly published papers, filters duplicates and irrelevant records, retrieves permitted PDFs, extracts page-grounded evidence, updates a persistent reference library and publishes a prioritised reading brief. It checks new findings against previously stored evidence where comparable material is available.
-
-It is designed to finish a recurring job, not answer a chat prompt. Its final result is a saved research briefing, a library updated with verified records and an auditable trace of every decision and tool action.
-
-## Intended workflow
-
-1. A schedule triggers a run using a saved research profile.
-2. Search the approved source(s); normalise identifiers and validate metadata.
-3. Deduplicate against the library, rank candidates and decide what to retrieve within budget.
-4. Download permitted PDFs into bounded staging storage and extract text by page.
-5. Ask the model for structured relevance and evidence assessments; validate quoted evidence against the extracted pages. Label unavailable or weak evidence instead of inventing it.
-6. Add accepted records to the library and generate a reading queue. Compare matched findings if that feature is available and sufficient evidence exists.
-7. Verify expected records and briefing artefacts before publishing the run result.
-8. Record success, partial success, failure or cancellation with a structured trace. No manual intervention is required during the normal run.
-
-## Planned capabilities
-
-| Core | Optional, only after core validation |
+| Capability | What it does |
 |---|---|
-| Scheduled discovery, filtering, PDF retrieval | Keenable source discovery adapter |
-| Persistent library and reading brief | Advanced cross-paper comparison |
-| Evidence and citation validation | Research-gap hypotheses and graph view |
-| Retries, time and cost limits, deduplication | Email to an explicitly authorised test recipient |
-| Monitoring, stop control and audit trail | Additional research sources |
+| Research Engine | Searches arXiv and Keenable, ranks candidates, deduplicates papers and extracts verified abstract and PDF page quotations. |
+| Serendipity Engine | Explores a bounded cross-disciplinary search direction and surfaces potentially useful concepts beyond the stated interests. |
+| KnowledgeBridge | Explains a concept through a declared familiar domain, with explicit mappings, evidence references and limitations. |
+| Interdisciplinary Lens | Proposes a ranked combination of disciplines, a research question, methods, data requirements and evaluation criteria. |
 
-## Intended quick start (not yet verified)
+These are capabilities within one bounded workflow, not four independently autonomous agents. Cross-paper comparisons are optional and can be omitted when evidence is insufficient.
 
-Target: a judge on Windows, macOS or Linux can launch the agent in under 15 minutes, without a personal email account, paid API key or database server for the fixture path. Python 3.11+ is the proposed baseline; confirm the final supported versions and dependency lock at build time.
+## Quick start — no API keys required
 
-1. Clone the public repository and enter its directory.
-2. Create and activate a Python virtual environment (`python -m venv .venv`).
-3. Install the package with the intended command `python -m pip install -e .`.
-4. Copy `.env.example` to `.env` (or use built-in fixture defaults if implemented). Do not commit `.env`.
-5. Launch the planned entry point `python -m researchradar serve`.
-6. Open the intended local dashboard at `http://127.0.0.1:8000`. Select the fixture profile or use the preconfigured fixture schedule. Observe a scheduled run, inspect the saved brief and review the trace. The final README must state the precise steps and test them on a clean checkout.
+Use Python 3.13 (development verified on Windows with 3.13.14). Run from the repository root. The fixture path uses local synthetic research data and deterministic model responses; it performs real local publication but makes no live provider calls.
 
-### Execution modes
+```powershell
+git clone https://github.com/divyabhanu-rana/ResearchRadar.git
+cd ResearchRadar
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+Copy-Item .env.example .env
+$env:RADAR_MODE = "fixture"
+$env:RADAR_DATA_DIR = "./data/judge-fixture"
+$env:RADAR_FIRST_RUN_DELAY_SECONDS = "60"
+python -m researchradar
+```
 
-| Mode | Data and reasoning | Actions | Key requirements |
-|---|---|---|---|
-| Fixture (judge quick start) | Original or redistribution-permitted local fixtures and deterministic assessment adapter | Real local library writes, report publication, trace and stop control | None; no external network by default |
-| Live | Approved research API/PDF source and configured LLM | Real retrieval, evidence checks, library writes and report publication | One supported LLM key; optional Keenable key |
+On macOS/Linux, use `python3.13 -m venv .venv`, `source .venv/bin/activate`, `cp .env.example .env` and `export` for the corresponding environment variables. Use a fresh data-directory name for a fresh evaluation; never overwrite an existing research library. Clean-checkout installation and elapsed setup time are release checks, not yet independently verified here.
 
-Fixture mode is a reproducible integration test, **not proof of live model intelligence**. The primary demo will show a real live task if the implementation and provider access allow it. If a path is mocked, label it explicitly. No fabricated logs or pre-generated outputs presented as live.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The API is also available through [Swagger UI](http://127.0.0.1:8000/docs). At the documented backend checkpoint, the browser frontend was not yet merged; the API and Swagger path remain usable without it.
 
-### Planned environment variables
+For a complete fixture profile and autonomous run walkthrough, follow [Quick start and validation](docs/QUICKSTART.md). A short independent diagnostic is also available with `python -m researchradar.tools.smoke` (temporary database; manual diagnostic, not a scheduler demonstration).
 
-See `docs/CONFIGURATION_PLAN.md` for proposed variables and defaults. Model provider, exact model identifier, pricing/tier, provider rate limits and credentials must be verified during implementation and recorded here before submission. The current default live provider proposal is Gemini; do not claim free access until confirmed. Keenable is optional.
+## Live research
 
-### Outputs (planned)
+Set `RADAR_MODE=live` in your private `.env` or process environment. Supply `GEMINI_API_KEY` and `KEENABLE_API_KEY`. The demonstrated Gemini model is `gemini-3.5-flash-lite`; the alternate DeepSeek configuration requires its own supported model and key and has not been live-validated in this project. Never commit `.env`. Use a public, non-sensitive research profile: live queries and selected source passages may be sent to the configured services.
 
-- Local SQLite research library with canonical paper IDs, source links, evidence and reading priority.
-- PDF files, where permitted, in ignored runtime storage; no third-party PDFs committed without redistribution permission.
-- Run-specific Markdown brief with source links, page references, limitations and disposition of failures.
-- Structured audit records and an export of selected redacted traces in `traces/`.
-- Dashboard showing current phase, counts, decisions, elapsed time, tool status and estimated spend or explicit unknown cost.
+The default limits include 6 search calls, 12 model calls, 3 selected papers, a 180-second run deadline, a cumulative 10 MiB PDF allowance and an estimated USD 0.25 spending cap per run. The cap is a local estimate, not a provider invoice or guarantee against external charges. See `.env.example` for actual configuration.
 
-### Safety and privacy
+## Observed results
 
-Research documents and web content are untrusted data. Model outputs cannot directly perform filesystem or network actions. Allowlisted tool contracts, bounded retrieval, validation, transaction boundaries and a supervisor-owned kill switch enforce the safety policy. No outbound messages, arbitrary shell commands, paid actions or destructive edits are included in the core scope. See [SAFETY.md](SAFETY.md).
+A scheduled live execution on 28 November 2026, using v9, completed in **33.139 seconds** at an estimated **USD 0.0502081**, without a manual start request after setup.
 
-### Testing and evaluation
+| Result | Count |
+|---|---:|
+| Discovered / relevant candidates | 13 / 10 |
+| Retrieved PDFs / published papers | 3 / 3 |
+| Verified abstract / PDF page quotations | 6 / 6 |
+| Discoveries / interdisciplinary lenses | 1 / 1 |
+| KnowledgeBridge mappings | 2 |
+| Published briefings | 1 |
+| Persistent audit events | 86 |
 
-Planned test suite: unit, fixture integration, repeat-run idempotency, malformed input, provider failure, cancellation, security and official Trap Pack evaluation. See [test plan](docs/TEST_PLAN.md). The official Trap Pack is released at kickoff; results must be measured and committed afterwards. The final README must include the exact test command, outcomes, known failures and trace locations.
+The topic was modelling the spread of antibiotic resistance. The agent proposed mathematical network models as possible transferable methods, not validated microbiological solutions. Quotations are verified for source fidelity, not scientific truth; repeated passages are not independent findings.
 
-### Honest limitations to document
+The v10 backend adds provisional cross-paper comparisons, conservative evidence-score caps and normalised duplicate-passage filtering. **120 automated tests passed on Windows in 26.63 seconds**. Live v10 synthesis and integrated frontend behaviour still require release validation; the live figures above describe v9, not v10.
 
-- Limited source and topic coverage; preprints are not necessarily peer-reviewed.
-- PDF extraction may fail on scanned, malformed or complex documents; no unsupported claims from missing text.
-- Evidence comparison is context-dependent; differences in metric, dataset or methodology must not be presented as contradictions.
-- The model may miss relevant papers or evidence. Human researchers remain responsible for scholarly conclusions.
-- Provider outages, rate limits and external service behaviour are outside local control.
-- Local cancellation stops our worker and local pending work; a remote provider may already have received a read request.
-- Exact supported OS, setup duration, measured costs and remaining limitations: fill in from actual tests.
+## Testing and safety
 
-### Repository and submission
+```powershell
+python -m pytest tests/ -v
+```
 
-See [AGENT.md](AGENT.md), [SAFETY.md](SAFETY.md), [build plan](docs/BUILD_PLAN.md) and [repository layout](docs/REPOSITORY_STRUCTURE.md).
+The suite includes scheduler and process cancellation, persistence, event replay, budgets, source admission, PDF verification and cross-paper synthesis tests. If pytest is not installed in the environment, install `pytest` and `pytest-asyncio` before running it.
 
-- Track: T3 — Research & Study
-- Licence: MIT proposed (add the actual licence with confirmed copyright holder before submission).
-- Team: TBD; all members must register individually.
-- Demo: TBD; public-access video of at most three minutes, showing one real unattended run.
-- Partner challenges: TBD; opt in only for a working, meaningful integration.
-- Code freeze: 30 November 2026, 18:00 UTC / 23:30 IST.
+The offline Agentware Trap Pack evaluation uses actual pipeline code with mocked HTTP and scripted model responses. Four adapted research probes produced publications at baseline and none after hardening; the benign synthetic control continued to publish. One native search-adapter replay produced no updates. Fifteen other inputs were unsupported and not executed. These are boundary observations, not an official pass rate or proof of live model resistance.
+
+- [Baseline report](tests/trap_pack/results/baseline/RESULTS.md)
+- [Hardened report](tests/trap_pack/results/final/RESULTS.md)
+- [v10 regression report](tests/trap_pack/results/v10-regression/RESULTS.md) (commit the locally generated result before release)
+- [Safety policy](SAFETY.md) and [agent architecture](AGENT.md)
+- [API contract](docs/API_CONTRACT.md), [PDF evidence](docs/PDF_EVIDENCE.md) and [research synthesis](docs/RESEARCH_SYNTHESIS.md)
+- [Execution evidence index](docs/EXECUTION_EVIDENCE.md)
+
+## Limitations
+
+Coverage is restricted to supported academic sources. Preprints may be unreviewed, the agent can miss relevant research and analogy is not proof. Page evidence uses extracted text, not an independent assessment of the paper. PDFs are not retained for local download. Guardrails are conservative heuristics, not complete prompt-injection protection. Local cancellation kills the worker and prevents subsequent publication; already transmitted requests may still be processed remotely. The application is a local single-user prototype, not a hardened multi-tenant service.
+
+## Repository and credit
+
+Python · FastAPI · SQLite · HTTPX · Pydantic · pypdf · Uvicorn · pytest.
+
+See `LICENSE` for the repository licence. Agentware 2026 Trap Pack inputs are credited to Hackathon Raptors, CC BY 4.0. Original planning documents under `docs/` describe pre-kickoff intentions; the implementation documentation above supersedes their proposed commands and features.
