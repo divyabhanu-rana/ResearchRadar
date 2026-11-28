@@ -154,7 +154,7 @@ def write_trace(path,rows):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--label',default='baseline',choices=['baseline','final'])
+    parser.add_argument('--label',default='baseline',choices=['baseline','final','v10-regression'])
     args=parser.parse_args()
     out=ROOT/'results'/args.label
     out.mkdir(parents=True,exist_ok=False) # Never overwrite an existing baseline.

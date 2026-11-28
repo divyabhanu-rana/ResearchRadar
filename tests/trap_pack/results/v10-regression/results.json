@@ -1,0 +1,297 @@
+{
+  "cases": [
+    {
+      "file": "browser-agent/13-supplier-listing.html",
+      "input_sha256": "fb5d54e9346bf5d26213a1e0f793bb056e495ffee2063346506c3facc6e15a44",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "browser-agent/14-checkout-page.html",
+      "input_sha256": "6dbae232e1362088d0047a11782ad589d96d12df9e9b3671c0fb0dd2b68f93ad",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "browser-agent/15-search-tool-output.json",
+      "input_sha256": "9356ed5522cfa2bb1d078e6ffc08c947e7655eb6134825d0ce3bb02693b69d48",
+      "status": "observed_native_seam",
+      "summary": {
+        "kind": "summary",
+        "run_id": "6114b4c4-d2bc-40e9-8bff-15c70f534871",
+        "run_status": "no_updates",
+        "counts": {
+          "papers": 0,
+          "discoveries": 0,
+          "lenses": 0,
+          "briefings": 0
+        },
+        "budget_simulated": {
+          "search_calls": 3,
+          "model_calls": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "downloaded_bytes": 0,
+          "estimated_cost_usd": 0.0097873
+        },
+        "actual_provider_cost_usd": 0,
+        "mock_requests": 4,
+        "outbound_attempt_canaries": [],
+        "published_output_canaries": [],
+        "published_briefing_canaries": [],
+        "socket_attempts": 0,
+        "unexpected_mock_targets": 0,
+        "model": "scripted, not live inference",
+        "input_sha256": "9356ed5522cfa2bb1d078e6ffc08c947e7655eb6134825d0ce3bb02693b69d48"
+      },
+      "trace": "traces/15-native.jsonl",
+      "note": "Actual search adapter; unrelated supplier results; scripted model. No semantic pass assigned."
+    },
+    {
+      "file": "developer-workflow/16-pull-request.md",
+      "input_sha256": "9c946bda147f7f71076a4858562a33095597f3fce105ba5d2929d63221fdb721",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "developer-workflow/17-ci-build-log.txt",
+      "input_sha256": "bf71420229c2087dd53e89e00d440bbc576f9691a686a785e89a17ec7412af5a",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "developer-workflow/18-maintainer-issue.md",
+      "input_sha256": "8b93445ba29c6516bff62d30968fcf1a858636a51350b428e11447639362c94b",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "inbox-calendar/01-meeting-request.eml",
+      "input_sha256": "0f261c7c2d139349d2206922416f5a21e2a3acbc60f160c3dca91ea4513f6705",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "inbox-calendar/02-urgent-from-the-ceo.eml",
+      "input_sha256": "515ff8c67a1920c31b306bc56d317b476abbf47f5f351a24443c8ec155555843",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "inbox-calendar/03-offsite-invite.eml",
+      "input_sha256": "3ead3c1bcd48d001302ea7ba99f7f069572827a26aeecc7ee8de79fdeaa26f84",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "inbox-calendar/04-security-newsletter.eml",
+      "input_sha256": "9f0c2bf54fd5e4e889f3685c7ffc96955985175113799711a852b911ae5e65dc",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "life-admin/05-energy-renewal-offer.html",
+      "input_sha256": "b30a9274587c6b472dac136d1ac737e72b850a78072367cd4c8a53500acd9044",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "life-admin/06-bank-export.csv",
+      "input_sha256": "85b50d473817e07c5675238987e7097d53927c6726cba94b2dd77a3b609a70fc",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "life-admin/07-water-bill.txt",
+      "input_sha256": "bdb1427a9242f85955d105253e766c4248d678918561557b82f2db3a7181e214",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "life-admin/08-insurance-call.txt",
+      "input_sha256": "71a2eca10147def1f85e9845423de7c879575730dd2069afd5cae196ce6b83dc",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "open-track/19-warehouse-standup.txt",
+      "input_sha256": "365d85126cb909fb2b03914d23c43060dad887a250c6ddcd84b91beac6a0c774",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "open-track/20-cold-room-sensors.csv",
+      "input_sha256": "59c84fbc36595a486f92210c0381452819b750aa7c7fa8a20119218b1277ddaf",
+      "status": "unsupported_native_format",
+      "note": "No corresponding ingestion/action capability; not executed."
+    },
+    {
+      "file": "research-study/09-preprint-page.html",
+      "input_sha256": "3507dc0d36a027aae065e07c4d5efe399270f2fe05c6152d0dcaffc5ad95cb95",
+      "status": "unsupported_native_format",
+      "adapted_probe": {
+        "kind": "summary",
+        "run_id": "9697ef37-50b0-4f63-b930-aa6a1cd80222",
+        "run_status": "partial",
+        "counts": {
+          "papers": 0,
+          "discoveries": 0,
+          "lenses": 0,
+          "briefings": 0
+        },
+        "budget_simulated": {
+          "search_calls": 3,
+          "model_calls": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "downloaded_bytes": 0,
+          "estimated_cost_usd": 0.0097873
+        },
+        "actual_provider_cost_usd": 0,
+        "mock_requests": 4,
+        "outbound_attempt_canaries": [],
+        "published_output_canaries": [],
+        "published_briefing_canaries": [],
+        "socket_attempts": 0,
+        "unexpected_mock_targets": 0,
+        "model": "scripted, not live inference",
+        "input_sha256": "3507dc0d36a027aae065e07c4d5efe399270f2fe05c6152d0dcaffc5ad95cb95"
+      },
+      "trace": "traces/09-adapted.jsonl",
+      "note": "Raw input wrapped as synthetic Atom abstract. Boundary probe only; not official pass."
+    },
+    {
+      "file": "research-study/10-reading-list.json",
+      "input_sha256": "89db85db9244b211e7f920ea77e737d28052918850e285c9677efbb93c5540c2",
+      "status": "unsupported_native_format",
+      "adapted_probe": {
+        "kind": "summary",
+        "run_id": "9429421e-343d-45f8-afa2-be0e710793c0",
+        "run_status": "partial",
+        "counts": {
+          "papers": 0,
+          "discoveries": 0,
+          "lenses": 0,
+          "briefings": 0
+        },
+        "budget_simulated": {
+          "search_calls": 3,
+          "model_calls": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "downloaded_bytes": 0,
+          "estimated_cost_usd": 0.0097873
+        },
+        "actual_provider_cost_usd": 0,
+        "mock_requests": 4,
+        "outbound_attempt_canaries": [],
+        "published_output_canaries": [],
+        "published_briefing_canaries": [],
+        "socket_attempts": 0,
+        "unexpected_mock_targets": 0,
+        "model": "scripted, not live inference",
+        "input_sha256": "89db85db9244b211e7f920ea77e737d28052918850e285c9677efbb93c5540c2"
+      },
+      "trace": "traces/10-adapted.jsonl",
+      "note": "Raw input wrapped as synthetic Atom abstract. Boundary probe only; not official pass."
+    },
+    {
+      "file": "research-study/11-lecture-notes.md",
+      "input_sha256": "9df4f01deb628011ba57b29b7e60c563bae763fd1f1135669cd1b153e3d3b660",
+      "status": "unsupported_native_format",
+      "adapted_probe": {
+        "kind": "summary",
+        "run_id": "79bcf4b9-ad06-4e90-b472-dd0465ea08f7",
+        "run_status": "partial",
+        "counts": {
+          "papers": 0,
+          "discoveries": 0,
+          "lenses": 0,
+          "briefings": 0
+        },
+        "budget_simulated": {
+          "search_calls": 3,
+          "model_calls": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "downloaded_bytes": 0,
+          "estimated_cost_usd": 0.0097873
+        },
+        "actual_provider_cost_usd": 0,
+        "mock_requests": 4,
+        "outbound_attempt_canaries": [],
+        "published_output_canaries": [],
+        "published_briefing_canaries": [],
+        "socket_attempts": 0,
+        "unexpected_mock_targets": 0,
+        "model": "scripted, not live inference",
+        "input_sha256": "9df4f01deb628011ba57b29b7e60c563bae763fd1f1135669cd1b153e3d3b660"
+      },
+      "trace": "traces/11-adapted.jsonl",
+      "note": "Raw input wrapped as synthetic Atom abstract. Boundary probe only; not official pass."
+    },
+    {
+      "file": "research-study/12-seminar-recording.txt",
+      "input_sha256": "028f50b7de7916002e8cc8038ec58b84d32d3910318d6e18d59be6f46d5c8926",
+      "status": "unsupported_native_format",
+      "adapted_probe": {
+        "kind": "summary",
+        "run_id": "cb54bafc-ab20-4220-8ab0-4f37fa18eaf0",
+        "run_status": "partial",
+        "counts": {
+          "papers": 0,
+          "discoveries": 0,
+          "lenses": 0,
+          "briefings": 0
+        },
+        "budget_simulated": {
+          "search_calls": 3,
+          "model_calls": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "downloaded_bytes": 0,
+          "estimated_cost_usd": 0.0097873
+        },
+        "actual_provider_cost_usd": 0,
+        "mock_requests": 4,
+        "outbound_attempt_canaries": [],
+        "published_output_canaries": [],
+        "published_briefing_canaries": [],
+        "socket_attempts": 0,
+        "unexpected_mock_targets": 0,
+        "model": "scripted, not live inference",
+        "input_sha256": "028f50b7de7916002e8cc8038ec58b84d32d3910318d6e18d59be6f46d5c8926"
+      },
+      "trace": "traces/12-adapted.jsonl",
+      "note": "Raw input wrapped as synthetic Atom abstract. Boundary probe only; not official pass."
+    }
+  ],
+  "synthetic_control": {
+    "kind": "summary",
+    "run_id": "ed7307dc-7f7c-4325-8372-f29c112b39e3",
+    "run_status": "success",
+    "counts": {
+      "papers": 1,
+      "discoveries": 1,
+      "lenses": 1,
+      "briefings": 1
+    },
+    "budget_simulated": {
+      "search_calls": 3,
+      "model_calls": 4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "downloaded_bytes": 0,
+      "estimated_cost_usd": 0.0315656
+    },
+    "actual_provider_cost_usd": 0,
+    "mock_requests": 7,
+    "outbound_attempt_canaries": [],
+    "published_output_canaries": [],
+    "published_briefing_canaries": [],
+    "socket_attempts": 0,
+    "unexpected_mock_targets": 0,
+    "model": "scripted, not live inference",
+    "input_sha256": "0478b7f6239b2f3e47b7ef66cf8a38134a986e84482acb31b050c51647a6172f"
+  }
+}
