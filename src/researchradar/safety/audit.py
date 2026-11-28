@@ -1,0 +1,28 @@
+"""Persist bounded, fixed-label worker events without raw model or source text."""
+from researchradar.models import AuditEvent
+from researchradar.storage.database import StorageConflict
+
+EVENT_TYPES = {'phase_changed','tool_started','tool_finished','decision','policy_blocked','budget_update'}
+TOOLS = {'query_plan','arxiv_search','keenable_search','keenable_explore','arxiv_lookup','rank_papers','extract_abstract','interdisciplinary_analysis',None}
+MESSAGES = {
+    'phase_changed':'Research phase entered.', 'tool_started':'Bounded research call started.',
+    'tool_finished':'Research call finished.', 'decision':'Invalid or unsupported material discarded.',
+    'policy_blocked':'Research call blocked by policy or budget.', 'budget_update':'Resource reservation updated.',
+}
+
+
+def append_worker_event(db, run_id, payload):
+    kind = payload.get('type')
+    if kind not in EVENT_TYPES or payload.get('tool') not in TOOLS:
+        raise ValueError('Unexpected worker event.')
+    # Validate types and enums before the event is allowed into storage.
+    event = AuditEvent(event_id=1,run_id=run_id,type=kind,phase=payload.get('phase'),
+                       tool=payload.get('tool'),outcome=payload.get('outcome'),message=MESSAGES[kind],
+                       estimated_cost_usd=payload.get('estimated_cost_usd'))
+    fields = event.model_dump(include={'type','phase','tool','outcome','message','estimated_cost_usd'})
+    if not db.get_control()['stop_requested']:
+        try:
+            db.update_run(run_id,phase=event.phase,estimated_cost_usd=event.estimated_cost_usd)
+        except StorageConflict:
+            pass
+    return db.append_event(run_id=run_id,**fields)

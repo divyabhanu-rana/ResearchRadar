@@ -1,4 +1,4 @@
-"""Local REST/SSE foundation. Execution remains unavailable until a supervisor is attached."""
+"""Local REST/SSE application with optional supervised execution."""
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
@@ -45,8 +45,13 @@ def create_app(settings=None, db=None, supervisor=None):
     async def lifespan(app):
         settings.initialise_directories()
         db.initialise()
-        # The future supervisor owns startup recovery, worker lifecycle and shutdown.
-        yield
+        if supervisor is not None:
+            await run_in_threadpool(supervisor.startup)
+        try:
+            yield
+        finally:
+            if supervisor is not None:
+                await run_in_threadpool(supervisor.shutdown)
 
     app = FastAPI(title='ResearchRadar', version='0.2.0', lifespan=lifespan,
                   redoc_url=None)
