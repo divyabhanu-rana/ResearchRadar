@@ -20,7 +20,7 @@ def arxiv_id(url: str) -> str | None:
         if (p.scheme not in ('http', 'https') or p.hostname not in ('arxiv.org', 'www.arxiv.org', 'export.arxiv.org')
             or p.username is not None or p.password is not None or p.port not in (None, 80, 443)):
             return None
-        match = re.fullmatch(r'/(?:abs|pdf)/(' + ID_PATTERN + r')(?:\.pdf)?', p.path)
+        match = re.fullmatch(r'/(?:abs|pdf|html)/(' + ID_PATTERN + r')(?:\.pdf)?', p.path)
         return match.group(1) if match else None
     except (ValueError, TypeError):
         return None
@@ -104,4 +104,7 @@ class ArxivSource:
     def lookup(self, ids: list[str]):
         if not ids or len(ids) > min(50, self.settings.radar_max_candidates) or any(not re.fullmatch(ID_PATTERN, x) for x in ids):
             raise ValueError('INVALID_ARXIV_IDS')
-        return self._request({'id_list': ','.join(ids), 'max_results': len(ids)}, len(ids))
+        papers = self._request({'id_list': ','.join(ids), 'max_results': len(ids)}, len(ids))
+        requested = set(ids)
+        return [p for p in papers if p.source_id in requested or
+                (p.version and f'{p.source_id}v{p.version}' in requested)]

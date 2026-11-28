@@ -1,0 +1,147 @@
+"""Prepare candidate records in a bounded run. The supervisor owns publication.
+
+No subprocess, scheduler or HTTP control wiring in this module. Audit callbacks
+receive fixed labels, never raw provider bodies or credentials.
+"""
+from dataclasses import dataclass, field
+from researchradar.models import (AgentRun, Briefing, ResearchPaper, Discovery,
+                                 InterdisciplinaryLens, RunCounters, BudgetUsage)
+from researchradar.safety.budgets import RunBudget, BudgetExceeded
+from researchradar.safety.policy import ToolError, PolicyError
+from researchradar.intelligence.provider import JsonProvider
+from researchradar.intelligence.fixture_responses import fixture_response
+from researchradar.intelligence.relevance import rank_papers
+from researchradar.intelligence.evidence import extract_evidence
+from researchradar.intelligence.serendipity.query_expansion import plan_queries
+from researchradar.intelligence.serendipity.explorer import explore
+from researchradar.sources.arxiv import ArxivSource
+from researchradar.sources.keenable import KeenableSource
+from researchradar.sources.fixtures import fixture_papers
+from researchradar.tools.briefing import build_briefing
+
+
+@dataclass
+class PreparedRun:
+    papers: list[ResearchPaper] = field(default_factory=list)
+    discoveries: list[Discovery] = field(default_factory=list)
+    lenses: list[InterdisciplinaryLens] = field(default_factory=list)
+    briefing: Briefing | None = None
+    counters: RunCounters = field(default_factory=RunCounters)
+    usage: BudgetUsage = field(default_factory=BudgetUsage)
+    partial: bool = False
+
+
+def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
+                previous_discoveries=(), observer=lambda **kw: None, budget=None,
+                provider=None, arxiv=None, keenable=None):
+    if run.mode != settings.radar_mode or run.status != 'running' or run.profile_snapshot is None:
+        raise ValueError('INVALID_RUN_CONTEXT')
+    budget = budget or RunBudget(settings)
+    provider = provider or JsonProvider(settings,budget,fixture=fixture_response)
+    if settings.radar_mode == 'live':
+        arxiv = arxiv or ArxivSource(settings,budget)
+        keenable = keenable or KeenableSource(settings,budget)
+    out = PreparedRun()
+    profile = run.profile_snapshot
+    topic = profile.problem.statement if profile.problem else settings.radar_topic
+    secrets = [settings.llm_api_key.get_secret_value(), settings.keenable_api_key.get_secret_value()]
+    from researchradar.safety.sanitisation import redact
+    if redact(profile.model_dump_json(), secrets) != profile.model_dump_json() or redact(topic,secrets) != topic:
+        raise ToolError('SENSITIVE_PROFILE')
+    phase = 'discover'
+
+    def event(kind, outcome, message, tool=None):
+        observer(type=kind, outcome=outcome, message=message, phase=phase, tool=tool,
+                 estimated_cost_usd=budget.snapshot().estimated_cost_usd)
+
+    def stage(value):
+        nonlocal phase
+        budget.check()
+        phase = value
+        event('phase_changed','info','Research phase entered.')
+
+    def call(tool, fn, default=None):
+        budget.check()
+        event('tool_started','pending','Bounded research call started.',tool)
+        try:
+            value = fn()
+            budget.check()
+        except (ToolError, PolicyError, BudgetExceeded, ValueError) as exc:
+            out.partial = True
+            out.counters.failed_items += 1
+            blocked = isinstance(exc,(PolicyError,BudgetExceeded))
+            if blocked: out.counters.blocked += 1
+            event('policy_blocked' if blocked else 'tool_finished','blocked' if blocked else 'error',
+                  'Research call did not complete; unsafe or invalid results discarded.',tool)
+            return default
+        event('tool_finished','ok','Bounded research call completed.',tool)
+        event('budget_update','info','Resource reservation updated.')
+        return value
+
+    stage('discover')
+    if settings.radar_mode == 'fixture':
+        candidates = fixture_papers()
+    else:
+        plan = call('query_plan',lambda: plan_queries(provider,topic,profile))
+        direct = plan.direct if plan else ' '.join(topic.split()[:5])[:100]
+        # Query planning is bounded and happens before ingesting external documents.
+        candidates = call('arxiv_search',lambda: arxiv.search(direct,limit=settings.radar_max_candidates,recent=not bool(profile.problem)),[]) or []
+        leads = call('keenable_search',lambda: keenable.search(direct,limit=settings.radar_max_candidates,site='arxiv.org'),[]) or []
+        if settings.radar_enable_serendipity and plan and settings.radar_exploration_ratio > 0:
+            stage('explore')
+            more = call('keenable_explore',lambda: keenable.search(plan.exploratory,limit=settings.radar_max_candidates,site='arxiv.org'),[]) or []
+            out.counters.exploratory_queries += 1
+            # Prioritise exploratory leads for lookup so they cannot be crowded out entirely.
+            leads = more + leads
+        ids = list(dict.fromkeys(l.arxiv_id for l in leads if l.arxiv_id))[:settings.radar_max_candidates]
+        if ids:
+            looked_up = call('arxiv_lookup',lambda: arxiv.lookup(ids),[]) or []
+            candidates = looked_up + candidates
+    out.counters.discovered = len(candidates)
+    stage('filter')
+    seen, fresh = set(), []
+    for p in candidates:
+        key=(p.source,p.source_id,p.version)
+        if p.mode != run.mode or p.source != 'arxiv':
+            out.counters.blocked += 1
+            out.partial = True
+            continue
+        if key in seen or known_paper(p):
+            out.counters.duplicates += 1
+            continue
+        seen.add(key)
+        if p.abstract:
+            fresh.append(p)
+        if len(fresh) >= settings.radar_max_candidates:
+            break
+    ranked = call('rank_papers',lambda:rank_papers(provider,topic,fresh),[]) if fresh else []
+    ranked = ranked or []
+    out.counters.relevant = len(ranked)
+    stage('analyse')
+    for p in ranked[:settings.radar_max_papers]:
+        result = call('extract_abstract',lambda p=p: extract_evidence(provider,p,topic))
+        if result is None:
+            continue
+        paper,rejected = result
+        out.counters.blocked += rejected
+        if rejected:
+            out.partial = True
+            event('decision','blocked','Unverified quotation discarded.')
+        if paper.evidence:
+            out.papers.append(paper)
+            out.counters.verified_claims += len(paper.evidence)
+    if out.papers and settings.radar_enable_serendipity:
+        stage('recommend')
+        result = call('interdisciplinary_analysis',lambda: explore(provider,run,topic,out.papers,
+                    max_discoveries=settings.radar_max_discoveries,max_lenses=settings.radar_max_lenses,previous=previous_discoveries))
+        if result is not None:
+            out.discoveries,out.lenses,rejected = result
+            out.counters.blocked += rejected
+            if rejected:
+                out.partial = True
+                event('decision','blocked','Invalid interdisciplinary recommendation discarded.')
+    stage('verify')
+    if out.papers:
+        out.briefing = build_briefing(run,topic,out.papers,out.discoveries,out.lenses)
+    out.usage = budget.snapshot()
+    return out
