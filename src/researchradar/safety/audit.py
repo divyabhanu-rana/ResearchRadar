@@ -13,6 +13,10 @@ MESSAGES = {
 
 # Only code-owned labels can enter durable audit records.
 DECISIONS = {
+    'BRIDGE_REJECTED': ('blocked', 'Bridge lacked a valid familiar anchor or evidence reference.'),
+    'COMPARISON_REJECTED': ('blocked', 'Comparison lacked distinct cited papers or usable distinct excerpts.'),
+    'COMPARISON_ACCEPTED': ('ok', 'Provisional cross-paper comparison retained with caveats.'),
+    'EVIDENCE_SCORE_CAPPED': ('ok', 'Evidence-strength heuristic capped using cited evidence labels.'),
     'PDF_CALL_LIMIT': ('skipped', 'PDF enrichment deferred due to call budget.'),
     'PDF_FALLBACK': ('skipped', 'No verified PDF quotation; abstract evidence retained.'),
     'PDF_EVIDENCE_ACCEPTED': ('ok', 'Verified PDF page quotation retained.'),

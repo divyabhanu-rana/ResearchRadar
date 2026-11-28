@@ -204,10 +204,14 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
                 event('decision','ok','Verified PDF page quotation retained.', 'select_pdf_evidence','PDF_EVIDENCE_ACCEPTED')
             else:
                 event('decision','skipped','No suitable page quotation; retaining abstract evidence.', 'select_pdf_evidence','PDF_FALLBACK')
+    comparisons = []
     if out.papers and settings.radar_enable_serendipity:
         stage('recommend')
+        def synthesis_decision(code):
+            event('decision', 'blocked' if code in {'BRIDGE_REJECTED','COMPARISON_REJECTED'} else 'ok',
+                  'Research synthesis decision.', 'interdisciplinary_analysis', code)
         result = call('interdisciplinary_analysis',lambda: explore(provider,run,topic,out.papers,
-                    max_discoveries=settings.radar_max_discoveries,max_lenses=settings.radar_max_lenses,previous=previous_discoveries))
+                    max_discoveries=settings.radar_max_discoveries,max_lenses=settings.radar_max_lenses,previous=previous_discoveries, comparisons=comparisons, decision=synthesis_decision))
         if result is not None:
             out.discoveries,out.lenses,rejected = result
             out.counters.blocked += rejected
@@ -216,6 +220,6 @@ def prepare_run(settings, run: AgentRun, *, known_paper=lambda p: False,
                 event('decision','blocked','Invalid interdisciplinary recommendation discarded.')
     stage('verify')
     if out.papers:
-        out.briefing = build_briefing(run,topic,out.papers,out.discoveries,out.lenses)
+        out.briefing = build_briefing(run,topic,out.papers,out.discoveries,out.lenses,comparisons=comparisons)
     out.usage = budget.snapshot()
     return out

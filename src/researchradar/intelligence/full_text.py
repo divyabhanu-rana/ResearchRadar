@@ -5,6 +5,7 @@ from pydantic import Field
 from researchradar.models import DomainModel, Evidence
 from researchradar.intelligence.evidence import indexed_spans
 from researchradar.tools.verification import normalise
+from researchradar.intelligence.synthesis import quote_key
 
 
 class PageSelection(DomainModel):
@@ -14,10 +15,14 @@ class PageSelection(DomainModel):
 def select_full_text(provider, paper, topic, pages):
     words = {w.casefold() for w in re.findall(r'\w+', topic) if len(w) >= 4}
     candidates = []
+    abstract = quote_key(paper.abstract or '')
+    seen_keys = set()
     for page, text in pages.items():
         for excerpt in indexed_spans(text).values():
-            if excerpt in normalise(paper.abstract or ''):
+            key = quote_key(excerpt)
+            if key in abstract or key in seen_keys:
                 continue
+            seen_keys.add(key)
             hits = len(words & set(re.findall(r'\w+', excerpt.casefold())))
             candidates.append((hits, page, excerpt))
     candidates.sort(key=lambda a: (-a[0], a[1]))

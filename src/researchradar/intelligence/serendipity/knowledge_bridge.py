@@ -2,14 +2,16 @@
 from researchradar.models import KnowledgeBridge
 
 
-def valid_bridges(bridges, profile, allowed_ids):
+def valid_bridges(bridges, profile, allowed_ids, *, decision=lambda code: None):
     anchors = {x.domain.casefold(): x.domain for x in profile.domains
                if x.level in ('intermediate', 'advanced', 'expert')}
     result = []
     for b in bridges[:2]:
         if b.familiar_domain.casefold() not in anchors or not set(b.evidence_ids) <= allowed_ids:
+            decision('BRIDGE_REJECTED')
             continue
-        if b.familiar_domain.casefold() == b.unfamiliar_domain.casefold():
+        if b.unfamiliar_domain.casefold() in anchors:
+            decision('BRIDGE_REJECTED')
             continue
         # No proof of an established relation is implied by an abstract quotation.
         data = b.model_dump(exclude={'id'})
