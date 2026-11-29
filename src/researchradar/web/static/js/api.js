@@ -1,0 +1,40 @@
+// One data boundary for the UI. All records in this adapter are illustrative.
+const papers = [
+  { id: "rr-001", title: "Beyond benchmark scores: A framework for evaluating language model reliability", authors: "M. Chen, I. Alvarez, S. R. Patel", venue: "Journal of AI Research", year: 2025, source: "arXiv:2504.01842", score: 96, status: "Relevant", abstract: "This illustrative record examines evaluation methods that test whether language models remain reliable beyond familiar benchmark distributions. The authors propose combining targeted stress tests with calibration measures.", evidence: "The paper reports that model rankings changed under distribution shift in several of the evaluated settings. Treat this excerpt as sample UI content, not a verified result.", tags: ["evaluation", "robustness", "calibration"] },
+  { id: "rr-002", title: "When models agree for the wrong reasons: Stress testing evaluation datasets", authors: "A. Okafor, L. M. Hughes, N. Sato", venue: "NeurIPS", year: 2024, source: "DOI:10.5555/NEURIPS.2024.81", score: 91, status: "Relevant", abstract: "A sample record about dataset artifacts and agreement between model evaluators. It explores how apparently consistent results can conceal shared weaknesses in evaluation design.", evidence: "The mock evidence notes a disagreement between headline scores and targeted stress tests. No source has been retrieved by a backend.", tags: ["benchmarks", "dataset design"] },
+  { id: "rr-003", title: "Calibration under distribution shift in instruction-tuned language models", authors: "J. Park, E. Fischer", venue: "Transactions on Machine Learning Research", year: 2025, source: "arXiv:2503.10927", score: 88, status: "Relevant", abstract: "Illustrative paper metadata for a study of confidence estimates as evaluation conditions change.", evidence: "Sample finding: calibration quality varies across task families. This record is fabricated for the mock interface.", tags: ["calibration", "distribution shift"] },
+  { id: "rr-004", title: "A small benchmark can hide a large reliability gap", authors: "N. Ibrahim, C. Wu", venue: "ACL Findings", year: 2024, source: "ACL Anthology:2024.findings-118", score: 81, status: "Review", abstract: "A mock paper record used to demonstrate a lower relevance score and human review state.", evidence: "Sample evidence is intentionally brief and should not be cited as research.", tags: ["benchmarks", "reliability"] },
+  { id: "rr-005", title: "What changes when evaluation prompts change?", authors: "S. Mehta, R. Silva", venue: "arXiv preprint", year: 2025, source: "arXiv:2502.07118", score: 74, status: "Review", abstract: "Illustrative metadata for a paper exploring sensitivity to prompt phrasing in model evaluation.", evidence: "Mock excerpt: small prompt changes produced inconsistent outcomes in a subset of tasks.", tags: ["prompting", "evaluation"] },
+  { id: "rr-006", title: "Reporting uncertainty in model evaluations", authors: "D. Kim, L. Ortega", venue: "FAccT", year: 2023, source: "DOI:10.1145/3593013.3594060", score: 63, status: "Low signal", abstract: "Sample record for a paper whose topic overlaps the active research thread but has a lower mock relevance score.", evidence: "No verified evidence is available in mock mode.", tags: ["uncertainty", "reporting"] }
+];
+
+const briefings = [
+  { id: "brief-01", title: "Reliability beyond static benchmarks", date: "2025-04-18", papers: 12, status: "Illustrative", summary: "A sample synthesis of evaluation robustness, benchmark design, and calibration under distribution shift.", sections: [{ heading: "Signal", text: "Across this mock collection, evaluation under changed conditions appears as a recurring theme. The sample records suggest that headline benchmark scores alone may not show how systems behave outside familiar settings." }, { heading: "Tension", text: "The illustrative records differ on whether targeted stress tests or broader calibration reporting gives the clearest picture. No contradiction has been verified from source papers." }, { heading: "Open question", text: "Which compact evaluation protocol best predicts reliability under realistic distribution changes? This is a demo prompt for future research." }], citations: ["rr-001", "rr-002", "rr-003"] },
+  { id: "brief-02", title: "Dataset design as an evaluation risk", date: "2025-04-11", papers: 8, status: "Illustrative", summary: "Sample briefing focused on dataset artifacts, evaluator agreement, and reporting choices.", sections: [{ heading: "What the sample suggests", text: "Mock entries raise questions about shared assumptions in benchmark construction and model evaluation." }, { heading: "Evidence boundary", text: "The records are illustrative and have not been retrieved or checked. Use this view to review the planned citation layout only." }], citations: ["rr-002", "rr-004", "rr-006"] }
+];
+
+export const API_MODE = "mock"; // Keep mock mode until the backend contract is implemented and agreed.
+export function isMockMode() { return API_MODE === "mock"; }
+export async function getDashboard() {
+  if (!isMockMode()) throw new Error("Live API mode is not configured. Mock data will not be shown as live.");
+  return structuredClone({ topic: { name: "Reliable evaluation of language models", focus: "Evaluation methods · Robustness · Benchmark design" }, metrics: { discovered: 128, relevant: 34, briefings: 6, runs: 12 }, papers: papers.slice(0, 3), activity: [{ text: "Relevance pass complete", detail: "· 8 papers advanced", time: "09:42" }, { text: "New source indexed", detail: "· arXiv cs.CL", time: "09:38" }, { text: "Evidence extracted", detail: "· 3 claims linked", time: "09:31" }] });
+}
+export async function getPapers() { return structuredClone(papers); }
+export async function getPaper(id) { return structuredClone(papers.find(item => item.id === id) ?? null); }
+export async function getBriefings() { return structuredClone(briefings); }
+export async function getBriefing(id) { return structuredClone(briefings.find(item => item.id === id) ?? null); }
+export async function getMonitor() {
+  return { status: "idle", events: [{ time: "09:42:18", kind: "complete", title: "Relevance pass complete", detail: "8 sample records advanced for review." }, { time: "09:41:52", kind: "analysis", title: "Scored candidate records", detail: "Illustrative relevance signals calculated in the browser." }, { time: "09:40:31", kind: "source", title: "Source check finished", detail: "No external service was contacted in mock mode." }, { time: "09:39:04", kind: "run", title: "Demo snapshot loaded", detail: "This timeline is static sample activity." }] };
+}
+export async function startRun() { return { simulated: true, message: "Simulated only. No research agent or backend run was started." }; }
+export async function stopRun() { return { simulated: true, message: "The mock timeline was paused in this browser. No backend agent was controlled." }; }
+export async function getSafety() { return { mode: "Mock preview", backendEnforcement: false, checks: [{ name: "Source allowlist", state: "Planned" }, { name: "Resource budgets", state: "Planned" }, { name: "Stop control", state: "UI simulation only" }, { name: "Audit trail", state: "Sample records" }], audit: [{ time: "09:42", event: "Demo snapshot opened", detail: "Illustrative UI event" }, { time: "09:38", event: "Sample source listed", detail: "No network request was made" }, { time: "09:31", event: "Mock evidence shown", detail: "Not verified research" }] }; }
+const defaultSettings = { topic: "Reliable evaluation of language models", keywords: "robustness, calibration, benchmark design", threshold: 75, interval: "daily", sources: ["arxiv", "semantic-scholar"] };
+export async function getSettings() {
+  try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem("rr-mock-settings") || "{}") }; }
+  catch { return { ...defaultSettings }; }
+}
+export async function saveSettings(settings) {
+  localStorage.setItem("rr-mock-settings", JSON.stringify(settings));
+  return { simulated: true, settings: await getSettings() };
+}

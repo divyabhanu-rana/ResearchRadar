@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121410" />
+    <meta name="description" content="ResearchRadar — research, without the noise." />
+    <title>ResearchRadar — Overview</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/screens.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" data-page="overview" aria-label="ResearchRadar overview">
+          <img src="assets/logo.svg" alt="" width="34" height="34" />
+          <span class="brand-name">research<span>radar</span></span>
+        </a>
+        <div class="workspace-label">WORKSPACE <span>01</span></div>
+        <nav class="primary-nav">
+          <a class="nav-link active" href="#overview" data-page="overview" aria-label="Overview"><span class="nav-icon" aria-hidden="true">↗</span><span>Overview</span><span class="nav-index" aria-hidden="true">01</span></a>
+          <a class="nav-link" href="#monitor" data-page="monitor" aria-label="Monitor"><span class="nav-icon" aria-hidden="true">◷</span><span>Monitor</span><span class="nav-index" aria-hidden="true">02</span></a>
+          <a class="nav-link" href="#library" data-page="library" aria-label="Library"><span class="nav-icon" aria-hidden="true">⌕</span><span>Library</span><span class="nav-index" aria-hidden="true">03</span></a>
+          <a class="nav-link" href="#briefings" data-page="briefings" aria-label="Briefings"><span class="nav-icon" aria-hidden="true">▤</span><span>Briefings</span><span class="nav-index" aria-hidden="true">04</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="workspace-label">CONTROL <span>02</span></div>
+          <nav class="primary-nav">
+            <a class="nav-link" href="#safety" data-page="safety" aria-label="Safety centre"><span class="nav-icon" aria-hidden="true">◇</span><span>Safety centre</span></a>
+            <a class="nav-link" href="#settings" data-page="settings" aria-label="Settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
+          </nav>
+          <div class="sidebar-note"><span class="pulse-dot"></span><span>Research agent<br /><strong>standing by</strong></span><span class="note-arrow">↗</span></div>
+          <div class="sidebar-footer"><span>BUILT FOR CURIOSITY</span><span>v0.1.0</span></div>
+        </div>
+      </aside>
+
+      <main class="main-area" id="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>RESEARCH WORKSPACE</span><span class="crumb-slash">/</span><strong id="breadcrumb-page">OVERVIEW</strong></div>
+          <div class="topbar-right"><div class="mode-pill" id="mode-indicator"><span class="mode-dot"></span><span>MOCK MODE</span><span class="mode-divider"></span><span class="mode-detail">Illustrative data</span></div><span class="avatar" aria-label="Workspace profile">R</span></div>
+        </header>
+        <div id="page-content" aria-live="polite"></div>
+        <footer class="page-footer"><span>RESEARCHRADAR <span class="footer-mark">✳</span> MADE FOR THE LONG QUESTIONS</span><span>DEMO BUILD / 2026</span></footer>
+      </main>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
