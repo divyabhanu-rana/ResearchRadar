@@ -1,6 +1,6 @@
 # Three-minute demo outline
 
-Record against the actual integrated release once frontend and live v10 validation are complete. The timing is an editorial plan, not a prediction of run duration. Start with a prepared public research profile and an enabled scheduler; do not press manual Run when claiming unattended execution. A fresh live run may vary or abstain.
+Record against the actual integrated release. Live v10 and the HTTP stop have been validated; see [execution evidence](EXECUTION_EVIDENCE.md). The timing is an editorial plan, not a prediction of run duration. Start with a prepared public research profile and an enabled scheduler; do not press manual Run when claiming unattended execution. A fresh live run may vary or abstain.
 
 | Time | Screen / action | Narration cue |
 |---|---|---|
@@ -12,4 +12,4 @@ Record against the actual integrated release once frontend and live v10 validati
 | 2:40–2:55 | Test evidence and repository | Show 120-test checkpoint and controlled before/after adversarial replay. Explain that the replay is not a full official pass rate. |
 | 2:55–3:00 | Closing title and repo link | Discover beyond your expertise. Think beyond your discipline. |
 
-If recording a separate stop run requires a cut, identify it clearly. Do not show a fixture as live, use invented trace events or imply a cached run is newly executing. If the live run takes longer, shorten narration or use labelled cuts while keeping a real trigger-to-result record. Do not claim unverified features. Verify video length, audio and public access before submitting.
+If recording a separate stop run requires a cut, identify it clearly. Do not show a fixture as live, use invented trace events or imply a cached run is newly executing. If the live run takes longer, shorten narration or record another bounded run; keep the primary trigger-to-result sequence continuous. Do not claim unverified features. Verify video length, audio and public access before submitting.

@@ -1,4 +1,4 @@
-# Frontend integration — validation candidate
+# Frontend integration — integrated release candidate
 
 Based on frontend commit `c9dd212` and the v10 API contract. The existing dark/lime shell, navigation and CSS are retained, with additional research views. The mock adapter and browser-only simulated events have been removed. Use FastAPI rather than `python -m http.server`.
 
@@ -18,19 +18,15 @@ Open `http://127.0.0.1:8000/`. A new data-directory name avoids deduplication an
 
 Settings are read-only because the backend exposes only GET /api/settings. Profile writes use PUT /api/profile. Live mode requires the existing private provider configuration and an isolated data directory. The API must be reachable on the same origin; there is no silent mock fallback. The interface uses text nodes for untrusted content and permits only HTTPS source links without embedded credentials. External font fetching is removed for offline operation. The monitor uses radar_event SSE messages, cursor replay, event-ID deduplication and independent backend status polling. Stop is an HTTP request to the backend and the UI waits for reported state; remote provider processing may continue. The timeline retains the latest 200 displayed events; durable history remains in the backend.
 
-## Local acceptance checklist
+## Observed Windows acceptance results (29 November)
 
-- [ ] `python -m pytest tests/ -v` (expected at least 120 tests)
-- [ ] Initial mode and all empty states accurately reflect backend data
-- [ ] Profile persists after reload; edit conflict while a run is active is reported
-- [ ] Real scheduled fixture execution publishes a briefing, paper, discovery and lens with the populated profile
-- [ ] Monitor shows actual events, cost and terminal status
-- [ ] Source links, evidence IDs and page numbers display correctly
-- [ ] Stop and resume work; separately verify cancellation during an active run
-- [ ] Disconnect backend: no simulated result or fabricated execution is displayed
-- [ ] Live v10 run, comparisons (if supported by evidence) and actual kill-switch demonstration
-- [ ] Update README and demo plan to replace the old static mock-preview instructions once integration passes
+- 120 Python regression tests passed in 24.40 seconds after integration.
+- Browser root, profile save, publication counts, library and paper details, discovery, bridge, lens and briefing screens were exercised with fixture data.
+- Profile-aware scheduled fixture execution succeeded in 1.334 seconds and Monitor displayed genuine audit events.
+- Idle stop and resume changed actual backend state. Separate live HTTP stop terminated the local worker; see the execution evidence index.
+- Integrated v10 live run published three papers, one discovery, one lens and a briefing containing a provisional comparison. Terminal status partial.
+- Profile form and missing-date handling were patched in v1.1; confirm final layout, Safety and Settings screens on the release browser. Verify live citation expansion, reconnect/disconnect and small-screen behaviour as additional checks.
 
-## Validation performed during patch preparation
+## Release archive review
 
-All JavaScript modules passed Node syntax checks. The reconstructed v10 API and real spawned worker were exercised in fixture mode using a test settings namespace (not the repository's production Settings class, which was unavailable). Actual HTTP checks passed for HTML/static asset serving, profile update, successful worker publication, paper/discovery/lens/briefing detail evidence, SSE replay and idle pause/resume with paused-start rejection. This is not a browser end-to-end pass: Chromium navigation was blocked by the environment's policy. The complete Windows test suite, real browser UI, active-run cancellation and live v10 validation remain release checks.
+All 14 JavaScript modules passed Node syntax checks. UI calls match the inspected API routes, static assets are included in package-data configuration and dynamic record rendering uses text nodes. The extracted archive passed all 120 Python tests on Linux with local non-pinned dependencies; this is not a clean pinned installation or browser end-to-end test. The final clean Windows installation and visual checks remain outstanding. See [execution evidence](EXECUTION_EVIDENCE.md) for measured outcomes and limitations.

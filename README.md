@@ -36,21 +36,15 @@ python -m researchradar
 
 On macOS/Linux, use `python3.13 -m venv .venv`, `source .venv/bin/activate`, `cp .env.example .env` and `export` for the corresponding environment variables. Use a fresh data-directory name for a fresh evaluation; never overwrite an existing research library. A fresh Windows clone and virtual environment at commit `663c909` completed setup and the fixture smoke test in **5 minutes 33 seconds** with a warm pip cache. All 120 tests subsequently passed in 24.89 seconds. This benchmark predates frontend integration.
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The API is also available through [Swagger UI](http://127.0.0.1:8000/docs). The incoming static frontend is currently a mock-only preview, not a connected agent interface. Use Swagger or the API to inspect actual backend runs until UI integration is validated. A browser display of mock data does not establish backend execution.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the integrated application, or [Swagger UI](http://127.0.0.1:8000/docs) for the API. No Node.js installation, separate frontend server or API keys are needed in fixture mode.
 
-For a complete fixture profile and autonomous run walkthrough, follow [Quick start and validation](docs/QUICKSTART.md). A short independent diagnostic is also available with `python -m researchradar.tools.smoke` (temporary database; manual diagnostic, not a scheduler demonstration).
+Open Knowledge DNA, save a public research problem and declared expertise before the startup timer expires, then open Monitor. Let the scheduler start the run without clicking Start research. Inspect the library, discoveries, KnowledgeBridge, lenses and briefings after publication. If the timer expires before saving, use a fresh data directory and restart with a longer delay. See [Quick start and validation](docs/QUICKSTART.md) for a reproducible profile and API commands. The independent `python -m researchradar.tools.smoke` diagnostic is not a scheduler demonstration.
 
-## Frontend preview — illustrative data only
+## Integrated frontend
 
-The frontend uses vanilla HTML, CSS and JavaScript. To preview it independently of the backend, serve only the static directory on a separate loopback port:
+The vanilla HTML, CSS and JavaScript interface communicates with the same-origin FastAPI service. It displays real backend records and replayable SSE events. Knowledge DNA is editable; runtime settings are read-only. The mode indicator distinguishes LIVE (external provider calls), FIXTURE (synthetic research inputs with real local execution) and DISCONNECTED (backend unavailable). There is no silent mock fallback. Use `python -m researchradar`, not a standalone static-file server. Never expose the repository root or the private `.env` over HTTP.
 
-```powershell
-python -m http.server 8002 --bind 127.0.0.1 --directory src/researchradar/web/static
-```
-
-Open [http://127.0.0.1:8002](http://127.0.0.1:8002). This is a mock preview; its sample records, simulated monitor events and browser-local settings are not evidence of real research, backend safety enforcement or persisted agent state. Do not serve the repository root, which may contain a private `.env` and local databases. The preview command is adapted from the frontend contributor's README; its operation and the connected interface still require integration testing.
-
-See [design system](docs/DESIGN_SYSTEM.md) and [demonstration plan](docs/DEMO_PLAN.md). The final submitted demonstration must show a genuine backend run.
+See [frontend integration](docs/FRONTEND_INTEGRATION.md), [design system](docs/DESIGN_SYSTEM.md) and [demonstration plan](docs/DEMO_PLAN.md).
 
 ## Live research
 
@@ -60,21 +54,26 @@ The default limits include 6 search calls, 12 model calls, 3 selected papers, a 
 
 ## Observed results
 
-A scheduled live execution on 28 November 2026, using v9, completed in **33.139 seconds** at an estimated **USD 0.0502081**, without a manual start request after setup.
+On 29 November 2026, the integrated v10 application ran unattended from a saved researcher profile about modelling antibiotic resistance. It completed in **30.324 seconds** at an estimated **USD 0.049128**. Its terminal status was `partial`: a PDF download was blocked by policy or budget (exact reason not recorded), but valid evidence and linked research outputs were published.
 
-| Result | Count |
+| Result | Integrated v10 |
 |---|---:|
 | Discovered / relevant candidates | 13 / 10 |
-| Retrieved PDFs / published papers | 3 / 3 |
-| Verified abstract / PDF page quotations | 6 / 6 |
+| Retrieved PDFs / published papers | 2 / 3 |
+| Verified abstract / PDF page quotations | 6 / 4 |
 | Discoveries / interdisciplinary lenses | 1 / 1 |
 | KnowledgeBridge mappings | 2 |
+| Provisional cross-paper comparisons | 1 |
 | Published briefings | 1 |
-| Persistent audit events | 86 |
+| Audit events | 80 |
 
-The topic was modelling the spread of antibiotic resistance. The agent proposed mathematical network models as possible transferable methods, not validated microbiological solutions. Quotations are verified for source fidelity, not scientific truth; repeated passages are not independent findings.
+The agent proposed network-physics approaches as hypotheses, not validated microbiological solutions. The comparison links two distinct papers and identifies methodological similarities with caveats. The lens scored 0.7325; its evidence-strength component was capped at 0.4. Both acceptance and score capping appear in the live audit trace. Repeated abstract and PDF passages are not independent findings.
 
-The v10 backend adds provisional cross-paper comparisons, conservative evidence-score caps and normalised duplicate-passage filtering. **120 automated tests passed on Windows in 26.63 seconds**. Live v10 synthesis and connected frontend behaviour still require release validation; the live figures above describe v9, not v10.
+A separate live manual run was cancelled by HTTP emergency stop. The recorded stop-to-confirmed-worker-exit interval was **66.878 ms** (one observation), with no new publication and all four previous publication counts unchanged. Already transmitted remote requests may still finish. See [execution evidence](docs/EXECUTION_EVIDENCE.md) and [safety](SAFETY.md).
+
+The earlier v9 scheduled live success completed in 33.139 seconds at an estimated USD 0.0502081, with three PDFs, three papers and 12 quotation records. These are separate runs, not a controlled performance benchmark. A profile-aware integrated fixture run completed in 1.334 seconds at zero estimated provider cost, with one paper, discovery, lens and briefing.
+
+**120 tests passed on Windows in 24.40 seconds after frontend integration.** The extracted release candidate also passed 120 tests in 15.66 seconds on Linux with locally available dependency versions differing from the pins. This is not a clean pinned installation benchmark. The final integrated clean-clone check and public repository verification remain release checks.
 
 ## Testing and safety
 
@@ -82,7 +81,7 @@ The v10 backend adds provisional cross-paper comparisons, conservative evidence-
 python -m pytest tests/ -v
 ```
 
-The suite includes scheduler and process cancellation, persistence, event replay, budgets, source admission, PDF verification and cross-paper synthesis tests. If pytest is not installed in the environment, install `pytest` and `pytest-asyncio` before running it.
+The suite includes scheduler and process cancellation, persistence, event replay, budgets, source admission, PDF verification and cross-paper synthesis tests. Install the pinned development dependencies first with `python -m pip install -e ".[dev]"`.
 
 The offline Agentware Trap Pack evaluation uses actual pipeline code with mocked HTTP and scripted model responses. Four adapted research probes produced publications at baseline and none after hardening; the benign synthetic control continued to publish. The v10 offline regression reproduced those results. One native search-adapter replay produced no updates. Fifteen other inputs were unsupported and not executed. These are boundary observations, not an official pass rate or proof of live model resistance.
 

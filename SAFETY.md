@@ -17,6 +17,10 @@ ResearchRadar is a local research assistant, not a general-purpose actor. Its pe
 
 Use `POST /api/agent/stop` or the integrated stop control. Acknowledgement may precede confirmation. Wait for the run to become `cancelled` and worker state to become `idle`; check `worker_stopped` and `run_finished` events. An idle stop pauses future work without fabricating a cancellation. `POST /api/agent/resume` explicitly reenables scheduling. A server shutdown during an active run is distinguished from an HTTP stop in audit records. The supervisor controls publication and prevents another local supervisor from owning the same database.
 
+## Observed integrated HTTP stop
+
+On 29 November 2026, a live manual run was cancelled via HTTP. Audit recorded `HTTP_STOP`, confirmed local worker termination 66.878 ms later and finalised the run as cancelled. The scheduler was paused, no further run was scheduled and publication counts remained 3 papers, 1 briefing, 1 discovery and 1 lens. See the [actual trace](traces/cancelled_runs/4d04502f-d225-4572-aca1-dbdb987ca5e8.jsonl). This single measurement is not a guaranteed response time or evidence of remote cancellation. The separate scheduled live v10 run published valid results despite a blocked PDF download; its exact policy/budget reason was not recorded.
+
 ## Privacy and release
 
 Keep `.env`, virtual environments, databases and runtime data out of Git. Use synthetic/public research profiles; do not provide confidential manuscripts or personal records. Review selected trace contents and repository history before making the repo public. Live source text and profile-derived queries may be transmitted to the configured providers. Never render untrusted text as executable HTML in the UI.

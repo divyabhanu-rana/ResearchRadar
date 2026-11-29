@@ -4,7 +4,7 @@ Follow the installation steps in the root README. Use a fresh directory for each
 
 ## Key-free scheduled fixture run (Windows PowerShell)
 
-Prepare the following profile command in a second terminal before launching the server. Start the server with fixture mode, `RADAR_FIRST_RUN_DELAY_SECONDS=60` and a fresh `RADAR_DATA_DIR`, then execute the profile request promptly before the timer fires. Keep the server terminal running throughout the test.
+Prepare the following profile command in a second terminal before launching the server. Start the server with fixture mode, `RADAR_FIRST_RUN_DELAY_SECONDS=60 (increase it if entering the profile manually)` and a fresh `RADAR_DATA_DIR`, then execute the profile request promptly before the timer fires. Keep the server terminal running throughout the test.
 
 ```powershell
 $base = 'http://127.0.0.1:8000'
@@ -58,9 +58,9 @@ For full-text evidence, inspect `evidence_type=full_text` and a non-null one-bas
 ## Release checks (record actual outcomes, not anticipated passes)
 
 - Fresh clone of the intended public release commit: time environment creation, package installation and fixture startup; target under 15 minutes. Check Python version and editable package location.
-- Run `python -m pytest tests/ -v`; documented Windows checkpoint: 120 tests, all passed. Run the suite again on the merged release.
-- Existing Trap Pack reports are immutable. The runner refuses to overwrite result directories. The documented v10 regression uses `--label v10-regression` after adding that allowed label; use a fresh label in the runner for any further replay and preserve prior reports.
+- Install pinned test dependencies with `python -m pip install -e ".[dev]"`, then run `python -m pytest tests/ -v`. Integrated Windows checkpoint: 120 passed in 24.40 seconds. Repeat on the fresh release checkout.
+- Existing Trap Pack reports are immutable. The runner refuses to overwrite result directories. The committed v10 regression uses `--label v10-regression`; use a fresh label in the runner for any further replay and preserve prior reports.
 - Confirm browser root loads the actual frontend, real API counts and all evidence references, not hard-coded mock values. Check SSE reconnect, empty/error states and escape untrusted content.
-- Perform a fresh scheduled live v10 run; record actual results, comparison output (may be empty), cap enforcement and full-text evidence. Do not force a fabricated comparison.
-- Test stop during an active run in a separate sandbox, observe confirmed local termination and no new publication, then resume explicitly. Keep the completed demonstration library intact.
+- The integrated scheduled live v10 run and HTTP stop are already recorded in [Execution evidence](EXECUTION_EVIDENCE.md). For the video, record genuine execution; if a fresh live run is needed, record actual results, comparison output (may be empty), cap enforcement and full-text evidence. Do not force a fabricated comparison.
+- The active-run stop has been verified. If repeating for the video, use a separate clearly labelled run, observe confirmed local termination and no new publication. Keep the scheduler paused unless another run is intended.
 - Review traces, history, licence, third-party attribution and repository visibility before submission. Test the clone URL from a logged-out environment and verify the demo video's access settings.
