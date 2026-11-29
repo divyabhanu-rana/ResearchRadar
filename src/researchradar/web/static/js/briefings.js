@@ -1,31 +1,3 @@
-import { getBriefings, getBriefing, getPaper } from "./api.js";
-import { text } from "./utils.js";
-
-const el = (tag, value, cls) => text(tag, value, cls);
-export async function renderBriefings(root) {
-  const briefings = await getBriefings();
-  const page = el("div", "", "page-wrap screen-page briefing-screen");
-  const intro = el("header", "", "screen-intro"); intro.append(el("div", "04 / SYNTHESIZE WITH SOURCES", "eyebrow"), el("h1", "Briefings, built around evidence.", "screen-title"), el("p", "A structured reading view for findings, tensions, open questions, and their cited records. This content is illustrative.", "screen-copy"));
-  const layout = el("section", "", "briefing-layout");
-  const list = el("nav", "", "briefing-list"); list.setAttribute("aria-label", "Briefing list"); list.append(el("div", "SAMPLE BRIEFINGS", "data-label"));
-  const article = el("article", "", "briefing-article");
-  const renderDetail = async id => {
-    const briefing = await getBriefing(id); if (!briefing) return;
-    article.replaceChildren();
-    const top = el("div", "", "briefing-article-top"); top.append(el("div", `${briefing.date} · ${briefing.papers} SAMPLE RECORDS`, "data-label"));
-    const print = el("button", "Print briefing", "button print-button"); print.type = "button"; print.addEventListener("click", () => window.print()); top.append(print);
-    article.append(top, el("h2", briefing.title, "briefing-title"), el("span", "ILLUSTRATIVE SYNTHESIS", "status-badge"), el("p", briefing.summary, "briefing-summary"));
-    const contents = el("div", "", "briefing-sections");
-    briefing.sections.forEach((section, index) => { const block = el("section", "", "briefing-section"); block.append(el("div", `0${index + 1}`, "section-number"), el("h3", section.heading), el("p", section.text)); contents.append(block); }); article.append(contents);
-    const citations = el("section", "", "citation-section"); citations.append(el("h3", "Records referenced", "detail-heading"));
-    for (const citationId of briefing.citations) {
-      const paper = await getPaper(citationId); if (!paper) continue;
-      const citation = el("div", "", "citation-row"); citation.append(el("span", paper.source, "citation-id"), el("span", paper.title, "citation-title"), el("span", "SAMPLE", "status-badge")); citations.append(citation);
-    }
-    article.append(citations, el("p", "This briefing is fabricated example content. Its claims and citations are not verified research.", "notice-copy"));
-    list.querySelectorAll(".briefing-choice").forEach(item => { const selected = item.dataset.id === id; item.classList.toggle("active", selected); if (selected) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current"); });
-  };
-  briefings.forEach((briefing, index) => { const choice = el("button", "", "briefing-choice"); choice.type = "button"; choice.dataset.id = briefing.id; choice.append(el("span", `0${index + 1} / ${briefing.date}`, "data-label"), el("strong", briefing.title), el("span", `${briefing.papers} sample records · ${briefing.status}`, "briefing-choice-meta")); choice.addEventListener("click", () => renderDetail(briefing.id)); list.append(choice); });
-  layout.append(list, article); page.append(intro, layout); root.replaceChildren(page);
-  if (briefings.length) await renderDetail(briefings[0].id);
-}
+import {getBriefings,getBriefing} from './api.js';
+import {el,page,card,field,list,cited,evidence,date,empty,button} from './ui.js';
+export async function renderBriefings(root){const records=await getBriefings();const p=page('Briefings, built around evidence.','SYNTHESIS / FOLLOW THE SOURCES','Published research briefings and provisional comparisons with traceable source references.');if(!records.length){p.append(empty('No briefings published yet.'));root.replaceChildren(p);return;}const layout=el('section','','briefing-layout');const nav=el('nav','','briefing-list');const article=el('article','','briefing-article');let seq=0;async function select(id){const n=++seq;article.replaceChildren(el('p','Loading briefing…'));try{const b=await getBriefing(id);if(n!==seq)return;article.replaceChildren();article.append(el('div',`${b.mode.toUpperCase()} · ${date(b.created_at)}`,'data-label'),el('h2',b.title,'briefing-title'),el('p',b.summary,'briefing-summary'),field('Research topic',b.topic),button('Print briefing',()=>window.print()));for(const f of b.findings){const c=card('Finding',f.text);cited(c,f.evidence_ids,b.evidence);article.append(c);}const comp=card('Cross-paper comparisons');for(const x of b.comparisons){const c=card(x.classification.replaceAll('_',' '),x.text);if(x.caveat)c.append(field('Caveat',x.caveat));cited(c,x.evidence_ids,b.evidence);comp.append(c);}if(!b.comparisons.length)comp.append(el('p','No comparison was published for this run.','notice-copy'));article.append(comp,list('Limitations',b.limitations));const ev=card('Source evidence');for(const e of b.evidence)ev.append(evidence(e));article.append(ev);for(const x of nav.querySelectorAll('button'))x.classList.toggle('active',x.dataset.id===id);}catch(e){if(n===seq)article.replaceChildren(empty(e.message));}}for(const b of records){const x=el('button','','briefing-choice');x.type='button';x.dataset.id=b.id;x.append(el('span',date(b.created_at),'data-label'),el('strong',b.title),el('span',`${b.paper_ids.length} papers · ${b.mode}`,'briefing-choice-meta'));x.onclick=()=>select(b.id);nav.append(x);}layout.append(nav,article);p.append(layout);root.replaceChildren(p);await select(records[0].id);}

@@ -1,0 +1,16 @@
+import { text, showToast } from './utils.js';
+export const el=text;
+export const pct = value => value == null ? '—' : `${(value*100).toFixed(1)}%`;
+export const date = value => value ? new Date(value).toLocaleString() : '—';
+export const usd = value => value == null ? 'Not reported' : `$${Number(value).toFixed(5)}`;
+export function page(title, eyebrow, copy) { const p=el('div','','page-wrap screen-page'); const h=el('header','','screen-intro'); h.append(el('div',eyebrow,'eyebrow'),el('h1',title,'screen-title'),el('p',copy,'screen-copy')); p.append(h); return p; }
+export function card(title, copy='') { const c=el('section','','rr-card'); c.append(el('h2',title,'detail-heading')); if(copy)c.append(el('p',copy,'detail-copy')); return c; }
+export function field(label,value) { const c=el('div','','rr-field'); c.append(el('span',label,'data-label'),el('div',value)); return c; }
+export function list(title,items) { const c=el('div','','rr-list'); c.append(el('h3',title,'detail-heading')); const ul=el('ul'); for(const i of items||[])ul.append(el('li',i)); if(!items?.length)c.append(el('p','None reported.','notice-copy'));else c.append(ul); return c; }
+export function button(label,fn,cls='button') { const b=el('button',label,cls);b.type='button'; b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn(b);}catch(e){showToast('Request failed',e.message);}finally{if(b.isConnected)b.disabled=false;}});return b; }
+export function sourceLink(url,label) { try {const u=new URL(url); if(u.protocol!=='https:'||u.username||u.password)throw Error();const a=el('a',label||u.href,'text-link');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return el('span','Source unavailable');} }
+export function evidence(e,includeSource=true) { const c=el('div','','rr-evidence'); c.id=`evidence-${e.id}`;c.append(el('div',`${e.evidence_type==='full_text'?'PDF page '+e.page:'Abstract'} · ${e.strength} evidence`,'data-label'));if(includeSource&&e.source_url)c.append(sourceLink(e.source_url,e.source_title));c.append(el('blockquote',e.excerpt,'evidence-quote'),el('p',e.limitation||'Quotation fidelity is not scientific validation.','notice-copy'),el('div',`Evidence ID: ${e.id}`,'rr-id'));return c; }
+export function cited(parent,ids,records) {const map=new Map((records||[]).map(e=>[e.id,e]));const d=el('details','','rr-citations');d.append(el('summary',`Supporting evidence (${ids?.length||0})`));for(const id of ids||[])d.append(map.has(id)?evidence(map.get(id)):el('p',`Reference ${id} unavailable in this response.`,'notice-copy'));parent.append(d);}
+export function empty(message) {return el('div',message,'empty-state');}
+export function linkPage(label,name){const a=el('a',label,'button');a.href=`#${name}`;a.dataset.page=name;return a;}
+export function bridgeCard(b,records){const c=card(`${b.familiar_domain} → ${b.unfamiliar_domain}`,b.explanation);c.append(field('Familiar concept',b.familiar_concept),field('Unfamiliar concept',b.unfamiliar_concept),field('Relationship',b.relationship_type),list('Concept mappings',b.mapping.map(m=>`${m.familiar} → ${m.unfamiliar}`)),list('Limitations',b.limitations));cited(c,b.evidence_ids,records);return c;}

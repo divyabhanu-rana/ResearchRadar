@@ -1,1 +1,3 @@
-// Frontend scaffold placeholder; screen behavior is pending.
+import {getDiscoveries,getLenses,detail} from './api.js';
+import {page,card,empty,bridgeCard} from './ui.js';
+export async function renderBridges(root){const [discoveries,lenses]=await Promise.all([getDiscoveries(),getLenses()]);const p=page('KnowledgeBridge','CONNECT / FAMILIAR TO UNFAMILIAR','Explore relationships between declared expertise and potentially transferable methods. Analogies and hypotheses need expert validation.');let count=0;for(const [type,records] of [['discoveries',discoveries],['lenses',lenses]])for(const r of records){if(!r.bridges?.length)continue;const d=await detail(type,r.id);const c=card(r.title);for(const b of d.bridges){c.append(bridgeCard(b,d.evidence));count++;}p.append(c);}if(!count)p.append(empty('No evidence-linked mappings published. The agent may abstain if a reliable mapping is unavailable.'));root.replaceChildren(p);}

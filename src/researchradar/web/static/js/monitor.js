@@ -1,54 +1,11 @@
-import { getMonitor, startRun, stopRun } from "./api.js";
-import { text, showToast } from "./utils.js";
-
-const el = (tag, value, cls) => text(tag, value, cls);
-export async function renderMonitor(root) {
-  const data = await getMonitor();
-  const page = el("div", "", "page-wrap screen-page");
-  const intro = el("header", "", "screen-intro");
-  intro.append(el("div", "02 / OBSERVE THE PROCESS", "eyebrow"), el("h1", "The work, in the open.", "screen-title"), el("p", "A transparent view of run activity, tool steps, and decisions. The timeline below is sample activity for this mock interface.", "screen-copy"));
-  const summary = el("div", "", "monitor-summary");
-  const summaryTop = el("div", "", "monitor-summary-top");
-  const state = el("span", "IDLE · MOCK", "state-chip"); state.id = "monitor-state";
-  const controls = el("div", "", "button-row");
-  const start = el("button", "Start simulated run", "button button-primary"); start.type = "button";
-  const stop = el("button", "Pause simulation", "button"); stop.type = "button"; stop.disabled = true;
-  controls.append(start, stop); summaryTop.append(el("span", "AGENT STATUS", "data-label"), state, controls); summary.append(summaryTop);
-  const callout = el("p", "Starting this demo adds local sample events only. It does not contact a source or start a backend agent.", "notice-copy"); summary.append(callout);
-  const head = el("div", "", "section-head"); head.append(el("div", "Run timeline", "section-heading"), el("span", "LATEST FIRST · ILLUSTRATIVE", "data-label"));
-  const timeline = el("ol", "", "timeline"); timeline.id = "run-timeline";
-  const addEvent = (event, prepend = false) => {
-    const row = el("li", "", `timeline-item timeline-${event.kind}`);
-    const time = el("time", event.time, "timeline-time"); const marker = el("span", "", "timeline-marker");
-    const body = el("div", "", "timeline-body"); body.append(el("h2", event.title), el("p", event.detail)); row.append(time, marker, body);
-    prepend ? timeline.prepend(row) : timeline.append(row);
-  };
-  data.events.forEach(event => addEvent(event));
-  let active = false;
-  const pendingTimers = new Set();
-  start.addEventListener("click", async () => {
-    if (active) return;
-    const result = await startRun(); active = true; stop.disabled = false; start.disabled = true;
-    state.textContent = "RUNNING · SIMULATED"; state.classList.add("state-active");
-    addEvent({ time: new Date().toLocaleTimeString([], { hour12: false }), kind: "run", title: "Simulation started", detail: result.message }, true);
-    showToast("Mock run started", "Local demonstration only; no backend agent is running.");
-    const steps = [
-      { kind: "source", title: "Checking sample source list", detail: "Showing a simulated source event; no network request was made." },
-      { kind: "analysis", title: "Reviewing illustrative records", detail: "Sample relevance steps were added for the interface demo." },
-      { kind: "complete", title: "Simulation complete", detail: "The mock run finished locally. No papers were retrieved." }
-    ];
-    steps.forEach((step, index) => { const timer = window.setTimeout(() => {
-      pendingTimers.delete(timer);
-      if (!active) return;
-      addEvent({ ...step, time: new Date().toLocaleTimeString([], { hour12: false }) }, true);
-      if (index === steps.length - 1 && active) { active = false; state.textContent = "IDLE · MOCK"; state.classList.remove("state-active"); stop.disabled = true; start.disabled = false; }
-    }, (index + 1) * 1500); pendingTimers.add(timer); });
-  });
-  stop.addEventListener("click", async () => {
-    const result = await stopRun(); active = false; state.textContent = "PAUSED · MOCK"; state.classList.remove("state-active"); stop.disabled = true; start.disabled = false;
-    pendingTimers.forEach(timer => window.clearTimeout(timer)); pendingTimers.clear();
-    addEvent({ time: new Date().toLocaleTimeString([], { hour12: false }), kind: "warning", title: "Simulation paused", detail: result.message }, true);
-    showToast("Mock simulation paused", "This does not control a backend agent.");
-  });
-  page.append(intro, summary, head, timeline); root.replaceChildren(page);
-}
+import {getDashboard,getAudit,startRun,stopRun,resumeRun,getRun} from './api.js';
+import {el,page,card,date,usd,empty} from './ui.js';
+import {showToast} from './utils.js';
+export async function renderMonitor(root){const d=await getDashboard();const p=page('The work, in the open.','02 / OBSERVE THE PROCESS','Actual persistent backend audit events. Fixture mode uses synthetic inputs; live mode calls research providers.');const summary=card('Agent controls');const state=el('p','','rr-status');const cost=el('p','','rr-status-line');const note=el('p','Connecting event stream…','notice-copy');const actions=el('div','','rr-actions');const start=el('button','Start research','button button-primary'),stop=el('button','Emergency stop','button rr-danger'),resume=el('button','Resume scheduler','button');for(const b of [start,stop,resume])b.type='button';actions.append(start,stop,resume);summary.append(state,cost,actions,note);p.append(summary);const head=el('div','','section-head');head.append(el('div','Run timeline','section-heading'),el('span','LATEST FIRST · BACKEND AUDIT','data-label'));const timeline=el('ol','','timeline');p.append(head,timeline);root.replaceChildren(p);
+let disposed=false, busy=false, command=false, connected=true, last=d, stream=null, cursor=0, seen=new Set(), costs=new Map();const apply=()=>{const s=last.status,r=last.latest_run;state.textContent=connected?`${s.mode.toUpperCase()} · ${s.worker_state.toUpperCase()} · scheduler ${s.scheduler_state}\nRun: ${r?.id||'—'} · ${r?.trigger||'—'} · ${r?.status||'not started'} · ${r?.phase||'—'}\nNext run: ${date(s.next_run_at)}`:'DISCONNECTED — last known state is not confirmation of termination.';const known=r?[r.estimated_cost_usd,costs.get(r.id)].filter(x=>x!=null):[];const v=known.length?Math.max(...known):null;cost.textContent=`Estimated cost: ${usd(v)} · ${r?.counters.published_papers??0} published papers · ${r?.counters.verified_claims??0} verified quotations`;start.disabled=!connected||command||s.worker_state!=='idle'||s.scheduler_state==='paused';stop.disabled=!connected||command||s.worker_state==='stopping'||(s.scheduler_state==='paused'&&s.worker_state==='idle');resume.disabled=!connected||command||s.worker_state!=='idle'||s.scheduler_state!=='paused';};
+function add(e){cursor=Math.max(cursor,e.event_id);if(seen.has(e.event_id))return;seen.add(e.event_id);if(e.run_id&&e.estimated_cost_usd!=null)costs.set(e.run_id,Math.max(costs.get(e.run_id)||0,e.estimated_cost_usd));if(e.mode!==last.status.mode&&e.mode!==null)return;const li=el('li','','timeline-item timeline-'+(e.outcome==='blocked'||e.outcome==='cancelled'||e.outcome==='error'?'warning':e.type==='run_finished'||e.type==='publication'?'complete':'analysis'));li.append(el('time',new Date(e.timestamp).toLocaleTimeString(),'timeline-time'),el('span','','timeline-marker'));const body=el('div','','timeline-body');body.append(el('h2',`${e.type}${e.tool?' · '+e.tool:''}`),el('p',`${e.outcome} · ${e.message}${e.reason_code?' · '+e.reason_code:''}`),el('p',`#${e.event_id} · ${e.run_id||'scheduler'}${e.estimated_cost_usd!=null?' · '+usd(e.estimated_cost_usd):''}`,'rr-id'));li.append(body);timeline.prepend(li);while(timeline.children.length>200)timeline.lastChild.remove();}
+async function refresh(){if(busy||disposed||!root.isConnected)return;busy=true;try{last=await getDashboard();connected=true;}catch{connected=false;}finally{busy=false;apply();}}
+async function action(fn){if(command||disposed)return;command=true;apply();try{const result=await fn();showToast('Backend acknowledged',result.run_id?`Run ${result.run_id}`:'Inspect backend state for confirmation.');}catch(e){showToast('Request failed',e.message);}finally{command=false;await refresh();apply();}}
+start.onclick=()=>action(startRun);stop.onclick=()=>action(stopRun);resume.onclick=()=>action(resumeRun);apply();
+function connect(){if(disposed||!root.isConnected)return;stream?.close();stream=new EventSource(`/api/events?after_id=${cursor}`);stream.onopen=()=>{note.textContent='Event stream connected · real backend events';refresh();};stream.onerror=()=>{note.textContent='Event stream interrupted; browser will reconnect. Status is polled independently.';refresh();};stream.addEventListener('radar_event',e=>{try{add(JSON.parse(e.data));apply();if(['run_started','run_finished','worker_stopped','publication','scheduler_changed','stop_requested'].includes(JSON.parse(e.data).type))refresh();}catch{note.textContent='Unreadable event; no synthetic event added.';}});stream.addEventListener('reset_required',()=>{stream.close();cursor=0;seen.clear();costs.clear();timeline.replaceChildren();connect();});}
+try{const a=await getAudit();for(const e of [...a.items].sort((x,y)=>x.event_id-y.event_id))add(e);}catch(e){note.textContent=e.message;}connect();apply();const timer=setInterval(refresh,1000);return()=>{disposed=true;stream?.close();clearInterval(timer);};}
