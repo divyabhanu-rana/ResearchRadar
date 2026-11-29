@@ -34,7 +34,7 @@ $env:RADAR_FIRST_RUN_DELAY_SECONDS = "60"
 python -m researchradar
 ```
 
-On macOS/Linux, use `python3.13 -m venv .venv`, `source .venv/bin/activate`, `cp .env.example .env` and `export` for the corresponding environment variables. Use a fresh data-directory name for a fresh evaluation; never overwrite an existing research library. A fresh Windows clone and virtual environment at commit `663c909` completed setup and the fixture smoke test in **5 minutes 33 seconds** with a warm pip cache. All 120 tests subsequently passed in 24.89 seconds. This benchmark predates frontend integration.
+On macOS/Linux, use `python3.13 -m venv .venv`, `source .venv/bin/activate`, `cp .env.example .env` and `export` for the corresponding environment variables. Use a fresh data-directory name for a fresh evaluation; never overwrite an existing research library. The final integrated release candidate at commit `0da0369` completed a fresh Windows clone, virtual environment setup, installation with development dependencies and fixture smoke test in **2 minutes 9.859 seconds** with a warm pip cache. All 120 tests subsequently passed in 22.75 seconds. The earlier backend-only benchmark at commit `663c909` was 5 minutes 33 seconds with cached dependencies.
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the integrated application, or [Swagger UI](http://127.0.0.1:8000/docs) for the API. No Node.js installation, separate frontend server or API keys are needed in fixture mode.
 
@@ -73,7 +73,17 @@ A separate live manual run was cancelled by HTTP emergency stop. The recorded st
 
 The earlier v9 scheduled live success completed in 33.139 seconds at an estimated USD 0.0502081, with three PDFs, three papers and 12 quotation records. These are separate runs, not a controlled performance benchmark. A profile-aware integrated fixture run completed in 1.334 seconds at zero estimated provider cost, with one paper, discovery, lens and briefing.
 
-**120 tests passed on Windows in 24.40 seconds after frontend integration.** The extracted release candidate also passed 120 tests in 15.66 seconds on Linux with locally available dependency versions differing from the pins. This is not a clean pinned installation benchmark. The final integrated clean-clone check and public repository verification remain release checks.
+**120 tests passed on Windows in 24.40 seconds after frontend integration.** The extracted release candidate also passed 120 tests in 15.66 seconds on Linux with locally available dependency versions differing from the pins. This is not a clean pinned installation benchmark.
+
+### Final release validation — 29 November 2026
+
+- Fresh integrated installation and smoke test: **129.859 seconds** on Windows with Python 3.13.14, using cached dependencies. Development dependencies were included and `pip check` reported no broken requirements.
+- Automated regression tests: **120/120 passed** in 22.75 seconds in the fresh environment.
+- All ten frontend screens visually inspected, including the corrected Knowledge DNA layout and appropriate empty states for KnowledgeBridge and Interdisciplinary Lens. A scheduled fixture execution completed and published records in the fresh installation.
+- Gitleaks v8.30.1: **24 commits scanned** across locally available Git references, covering approximately 1.77 MB in 432 ms, with no detected credential leaks (exit code 0).
+- Sensitive-file history inspection found only `.env.example`. The private `.env` file is ignored and untracked.
+
+The installation benchmark excludes subsequent regression testing and browser startup. Automated credential scanning reduces exposure risk but does not guarantee the absence of every possible secret. Final public repository accessibility remains to be verified.
 
 ## Testing and safety
 
